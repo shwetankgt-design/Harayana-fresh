@@ -28,6 +28,7 @@ export function ChartCard({
   rows,
   filename,
   hint,
+  right,
   className = "",
   children,
 }: {
@@ -36,6 +37,7 @@ export function ChartCard({
   rows?: Record<string, unknown>[];
   filename?: string;
   hint?: string; // how the numbers are defined
+  right?: ReactNode;
   className?: string;
   children: ReactNode;
 }) {
@@ -54,6 +56,8 @@ export function ChartCard({
           </h3>
           {subtitle && <p className="subtle mt-0.5">{t(subtitle)}</p>}
         </div>
+        <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+        {right}
         {rows && rows.length > 0 && (
           <button
             type="button"
@@ -64,6 +68,7 @@ export function ChartCard({
             <Download size={12} /> CSV
           </button>
         )}
+        </div>
       </div>
       <div className="px-3 sm:px-4 pb-4">{children}</div>
     </Card>
@@ -149,5 +154,20 @@ export function Pager({ page, pages, total, pageSize, setPage }: { page: number;
         <button className="rounded-md border border-border px-2.5 py-1 hover:border-gt-purple/40 disabled:opacity-40" disabled={page >= pages - 1} onClick={() => setPage(pages - 1)}>Last</button>
       </div>
     </div>
+  );
+}
+
+// Small "CSV" button for table and chart headers.
+export function CsvButton({ filename, rows }: { filename: string; rows: Record<string, unknown>[] }) {
+  if (rows.length === 0) return null;
+  return (
+    <button
+      type="button"
+      className="no-print shrink-0 inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[11px] font-medium text-muted hover:text-gt-purple hover:border-gt-purple/40"
+      onClick={() => downloadCsv(filename, rows)}
+      title="Download this data as CSV"
+    >
+      <Download size={12} /> CSV
+    </button>
   );
 }

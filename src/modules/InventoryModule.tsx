@@ -12,7 +12,7 @@ import type { Crop, Grade, InventoryLot, LotStage } from "../data/types";
 import { qualityStatus } from "../lib/intelligence";
 import { formatDateTime, formatINR } from "../lib/format";
 import { useLang } from "../lib/i18n";
-import { ChartCard, ChartTooltip } from "../components/charts";
+import { ChartCard, ChartTooltip, CsvButton } from "../components/charts";
 
 const STAGE_ORDER: LotStage[] = ["Harvested", "Received at Packhouse", "Graded", "Packed", "Dispatched", "Delivered to Buyer"];
 const STAGE_ICON: Record<LotStage, typeof Sprout> = {
@@ -246,7 +246,7 @@ export default function InventoryModule() {
       </div>
 
       <Card>
-        <SectionHeader title="Lots" subtitle={`${rows.length} lot(s). Open a row for the full description.`} />
+        <SectionHeader title="Lots" subtitle={`${rows.length} lot(s). Open a row for the full description.`} right={<CsvButton filename="lots" rows={rows.map((v) => ({ Lot: v.lot.lot_id, Crop: v.lot.crop, Grade: v.lot.grade, "Qty Qtl": v.lot.quantity_qtl, "Est. value Rs": Math.round(v.value), Farmer: v.farmer, PG: pgById(v.lot.pg_id)?.name ?? "", Stage: v.lot.stage, Location: v.location, "Age days": v.ageDays, Freshness: v.freshness, Delayed: v.delayed ? "Yes" : "No", Order: v.lot.order_id ?? "" }))} />} />
         {rows.length === 0 ? (
           <EmptyState icon={<Boxes size={22} />} title="No lots to show" body="Inventory lots will appear here once produce is harvested and enters the value chain." />
         ) : (

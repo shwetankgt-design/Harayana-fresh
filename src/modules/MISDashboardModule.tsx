@@ -107,8 +107,7 @@ export default function MISDashboardModule() {
             </BarChart>
           </ResponsiveContainer></ChartCard>
 
-        <Card>
-          <SectionHeader title="Inventory Lots by Stage" subtitle="Current distribution across the traceability pipeline" />
+        <ChartCard title="Inventory Lots by Stage" subtitle="Current distribution across the traceability pipeline" rows={lotStageData as unknown as Record<string, unknown>[]} filename="inventory-lots-by-stage">
           {lotStageData.length === 0 ? (
             <div className="subtle py-10 text-center">No inventory lots in this jurisdiction.</div>
           ) : (
@@ -124,7 +123,7 @@ export default function MISDashboardModule() {
               </PieChart>
             </ResponsiveContainer>
           )}
-        </Card>
+        </ChartCard>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">

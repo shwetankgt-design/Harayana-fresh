@@ -7,7 +7,7 @@ import { DISTRICTS, farmerById } from "../data/seed";
 import { avg, allFieldProfiles, profilesForFarmer, type FieldProfile, type Level } from "../lib/fieldSim";
 import { formatDateTime } from "../lib/format";
 import { useLang } from "../lib/i18n";
-import { ChartCard, ChartTooltip } from "../components/charts";
+import { ChartCard, ChartTooltip, CsvButton } from "../components/charts";
 
 const LEVEL_TONE: Record<Level, "good" | "warn" | "bad"> = { Low: "good", Medium: "warn", High: "bad" };
 const NUTRIENT_TONE: Record<Level, "bad" | "warn" | "good"> = { Low: "bad", Medium: "warn", High: "good" };
@@ -298,7 +298,7 @@ function FieldDataOversightView() {
       </div>
 
       <Card className="mb-4">
-        <SectionHeader title="Parcels needing attention" subtitle="Most alerts first. Showing up to 15." />
+        <SectionHeader title="Parcels needing attention" subtitle="Most alerts first. Showing up to 15." right={<CsvButton filename="parcels-needing-attention" rows={attention.map((p) => ({ Parcel: p.parcel.parcel_id, Farmer: farmerById(p.parcel.farmer_id)?.name ?? "", District: p.parcel.district, Crop: p.crop ?? "", Stage: p.stage, "Moisture %": p.reading.soil_moisture_pct, Irrigation: p.irrigation.urgency, "Pest risk": p.pest.level, Alerts: p.flags.join("; ") }))} />} />
         {attention.length === 0 ? (
           <EmptyState icon={<Satellite size={20} />} title="No alerts" body="No parcel in this filter has an active alert." />
         ) : (

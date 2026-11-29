@@ -23,8 +23,7 @@ import { ChartCard, ChartTooltip } from "../components/charts";
 // Small bar chart used on the persona dashboards.
 function MiniBar({ title, data, color = "#4E2A84" }: { title: string; data: { name: string; value: number }[]; color?: string }) {
   return (
-    <Card>
-      <SectionHeader title={title} />
+    <ChartCard title={title} rows={data as unknown as Record<string, unknown>[]} filename={title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}>
       <ResponsiveContainer width="100%" height={200}>
         <BarChart data={data}>
           <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
@@ -34,7 +33,7 @@ function MiniBar({ title, data, color = "#4E2A84" }: { title: string; data: { na
           <Bar isAnimationActive={false} dataKey="value" fill={color} radius={[4, 4, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
-    </Card>
+    </ChartCard>
   );
 }
 

@@ -6,7 +6,7 @@ import { benefitRecords, farmerById, pgById, TODAY } from "../data/seed";
 import type { BenefitRecord, BenefitScheme, BenefitStatus, District } from "../data/types";
 import { formatDate, formatINR } from "../lib/format";
 import { useLang } from "../lib/i18n";
-import { ChartCard, ChartTooltip } from "../components/charts";
+import { ChartCard, ChartTooltip, CsvButton } from "../components/charts";
 
 const STATUSES: BenefitStatus[] = ["Applied", "Under Verification", "Sanctioned", "Disbursed", "Rejected"];
 const SCHEMES: BenefitScheme[] = ["MFMB Price Deficiency Payment", "MFMB Bhavantar Bharpai", "MFMB Input Subsidy"];
@@ -148,7 +148,7 @@ export default function BenefitDisbursalModule() {
       </div>
 
       <Card className="mb-4">
-        <SectionHeader title="Oldest pending claims" subtitle="Follow up first" />
+        <SectionHeader title="Oldest pending claims" subtitle="Follow up first" right={<CsvButton filename="oldest-pending-claims" rows={oldestPending.map((b) => ({ "Benefit ID": b.benefit_id, Farmer: farmerById(b.farmer_id)?.name ?? "", "Producer Group": pgById(b.pg_id)?.name ?? "", Scheme: b.scheme, Applied: b.applied_on, Claimed: b.amount_claimed, Status: b.status }))} />} />
         <Table>
           <thead><tr><Th>Benefit ID</Th><Th>Farmer</Th><Th>Producer Group</Th><Th>Scheme</Th><Th>Applied</Th><Th>Age</Th><Th>Claimed</Th><Th>Status</Th></tr></thead>
           <tbody>

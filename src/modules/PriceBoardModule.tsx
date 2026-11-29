@@ -6,6 +6,7 @@ import { useRole } from "../lib/role";
 import { priceObservations, listings, orders, auctions } from "../data/seed";
 import type { Crop } from "../data/types";
 import { formatDate } from "../lib/format";
+import { CsvButton } from "../components/charts";
 
 const CROPS: Crop[] = ["Kinnow", "Guava", "Tomato", "Potato", "Onion", "Mango"];
 
@@ -60,7 +61,7 @@ export default function PriceBoardModule() {
       </div>
 
       <Card className="mb-4">
-        <SectionHeader title="Realised Price Trend by Crop" subtitle="Derived from confirmed orders and closed auction winning bids" />
+        <SectionHeader title="Realised Price Trend by Crop" subtitle="Derived from confirmed orders and closed auction winning bids" right={<CsvButton filename="realised-price-trend" rows={trendByCrop.flatMap((c) => c.points.map((p) => ({ Crop: c.crop, Date: p.date, "Price Rs/Qtl": p.price })))} />} />
         {trendByCrop.length === 0 ? (
           <EmptyState icon={<TrendingUp size={20} />} title="Not enough price history yet" body="Price trends populate once multiple orders or auctions close for a crop." />
         ) : (

@@ -22,8 +22,7 @@ export function PriceTrendPanel({ crops, district, title = "Price trend, last 30
     return series[0].map((p, i) => ({ label: p.label, ...Object.fromEntries(crops.map((c, j) => [c, series[j][i].price])) }));
   }, [crops, district]);
   return (
-    <Card>
-      <SectionHeader title={title} subtitle="Rs per Qtl, daily average price" right={<IllustrativeTag label="Simulated prices" />} />
+    <ChartCard title={title} subtitle="Rs per Qtl, daily average price" right={<IllustrativeTag label="Simulated prices" />} rows={data as unknown as Record<string, unknown>[]} filename="price-trend-30-days">
       <ResponsiveContainer width="100%" height={260}>
         <LineChart data={data}>
           <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
@@ -34,7 +33,7 @@ export function PriceTrendPanel({ crops, district, title = "Price trend, last 30
           {crops.map((c) => <Line isAnimationActive={false} key={c} type="monotone" dataKey={c} name={t(c)} stroke={COLORS[c]} strokeWidth={2} dot={false} />)}
         </LineChart>
       </ResponsiveContainer>
-    </Card>
+    </ChartCard>
   );
 }
 

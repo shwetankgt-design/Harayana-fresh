@@ -5,7 +5,7 @@ import { Badge, Card, EmptyState, PageHeader, SectionHeader, Table, Td, Th } fro
 import { useRole } from "../lib/role";
 import { demandForecasts, seasonRecommendationsForPg, pgById, DISTRICTS } from "../data/seed";
 import type { District, ForecastTrend } from "../data/types";
-import { ChartTooltip } from "../components/charts";
+import { ChartTooltip, CsvButton } from "../components/charts";
 
 function StagedBadge() {
   return (
@@ -100,7 +100,7 @@ function ForecastAnalyticalView() {
       </div>
 
       <Card className="mb-4">
-        <SectionHeader title="Projected Next-Season Demand (Qtl)" subtitle="Top signals for the current filter" />
+        <SectionHeader title="Projected Next-Season Demand (Qtl)" subtitle="Top signals for the current filter" right={<CsvButton filename="projected-next-season-demand" rows={chartData as unknown as Record<string, unknown>[]} />} />
         {chartData.length === 0 ? (
           <EmptyState icon={<Sparkles size={20} />} title="No forecast for this filter" body="Try a different district." />
         ) : (
@@ -121,7 +121,7 @@ function ForecastAnalyticalView() {
       </Card>
 
       <Card>
-        <SectionHeader title="Glut / Opportunity Signals by Crop and District" subtitle="Recommended channel is the most-used channel in each crop-district's order history" />
+        <SectionHeader title="Glut / Opportunity Signals by Crop and District" subtitle="Recommended channel is the most-used channel in each crop-district's order history" right={<CsvButton filename="glut-opportunity-signals" rows={filtered.map((x) => ({ Crop: x.crop, District: x.district, Trend: x.trend, "Projected demand Qtl": x.projected_next_season_demand_qtl, "Projected price Rs/Qtl": x.projected_price_per_qtl, "Recommended channel": x.recommended_channel ?? "", Confidence: x.confidence }))} />} />
         {filtered.length === 0 ? (
           <EmptyState icon={<Sparkles size={20} />} title="No data for this filter" body="Try a different district." />
         ) : (
