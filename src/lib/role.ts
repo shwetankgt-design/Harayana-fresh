@@ -20,11 +20,12 @@ export interface Role {
 export const ROLES: Role[] = [
   {
     id: "farmer",
-    name: farmerName("HRF-00001"),
+    // An ordinary member of PG-001; HRF-00001 is that PG's manager and backs the PG Manager persona.
+    name: farmerName("HRF-00002"),
     title: "Farmer / PG Member - Karnal",
     audience: "Farmer/PG Member",
     scopedPgId: "PG-001",
-    scopedFarmerId: "HRF-00001",
+    scopedFarmerId: "HRF-00002",
   },
   {
     id: "pg_manager",
