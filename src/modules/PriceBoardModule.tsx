@@ -77,7 +77,7 @@ export default function PriceBoardModule() {
                     <XAxis dataKey="date" tick={{ fontSize: 10 }} />
                     <YAxis tick={{ fontSize: 10 }} width={40} />
                     <Tooltip formatter={(v: number) => [`Rs ${v}`, "Price/Qtl"]} />
-                    <Line type="monotone" dataKey="price" stroke="#7c3aed" strokeWidth={2} dot={{ r: 3 }} />
+                    <Line isAnimationActive={false} type="monotone" dataKey="price" stroke="#7c3aed" strokeWidth={2} dot={{ r: 3 }} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>

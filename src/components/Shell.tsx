@@ -42,16 +42,16 @@ const ALL_NAV = [
   { to: "/master-data", label: "Haryana Master Data", icon: Database, roles: ["pmu", "admin"] },
 ];
 
-function Logo() {
+function Logo({ compact = false }: { compact?: boolean }) {
   const { t } = useLang();
   return (
-    <Link to="/" title="Home" className="flex items-center gap-2.5 px-4 py-4">
+    <Link to="/" title="Home" className={`flex items-center gap-2.5 ${compact ? "px-1 py-0 min-w-0" : "px-4 py-4"}`}>
       <div className="grid place-items-center w-9 h-9 rounded-lg bg-gt-orange text-white font-bold text-lg shadow">
         H
       </div>
       <div className="leading-tight">
-        <div className="text-white font-bold text-sm">{t("Haryana Fresh")}</div>
-        <div className="text-white/60 text-[10px] font-medium tracking-wide">{t("DIGITAL PLATFORM")}</div>
+        <div className="text-white font-bold text-sm whitespace-nowrap">{t("Haryana Fresh")}</div>
+        {!compact && <div className="text-white/60 text-[10px] font-medium tracking-wide">{t("DIGITAL PLATFORM")}</div>}
       </div>
     </Link>
   );
@@ -169,8 +169,8 @@ export function Shell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Mobile top bar */}
-      <div className="lg:hidden fixed top-0 inset-x-0 z-20 bg-gt-purple flex items-center justify-between px-3 py-2.5 shadow">
-        <Logo />
+      <div className="no-print lg:hidden fixed top-0 inset-x-0 z-20 bg-gt-purple flex items-center justify-between px-3 py-2.5 shadow">
+        <Logo compact />
         <div className="flex items-center gap-1.5">
           <Link to="/" className="text-white p-2" title="Home" aria-label="Home"><HomeIcon size={20} /></Link>
           <LangToggle dark />
@@ -203,7 +203,7 @@ export function Shell({ children }: { children: ReactNode }) {
       {/* Main */}
       <main className="flex-1 lg:ml-64 min-w-0 pt-16 lg:pt-0">
         {/* Desktop top bar with role switcher */}
-        <div className="hidden lg:flex items-center justify-between px-6 py-3 border-b border-black/5 bg-white/60 backdrop-blur">
+        <div className="no-print hidden lg:flex items-center justify-between px-6 py-3 border-b border-black/5 bg-white/60 backdrop-blur sticky top-0 z-[500]">
           <Link to="/" className="inline-flex items-center gap-2 rounded-lg border border-gt-purple/30 bg-white px-3 py-1.5 text-xs font-semibold text-gt-purple hover:bg-gt-purple/5">
             <HomeIcon size={14} /> {t("Home")}
           </Link>

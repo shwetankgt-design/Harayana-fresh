@@ -175,7 +175,7 @@ function LotTrace({ lot }: { lot: InventoryLot }) {
       <Card>
         <SectionHeader title="Journey map" subtitle={`${stops.length} stop(s), about ${Math.round(km)} km in a straight line between stops`} />
         {stops.length ? (
-          <BaseMap height={340}>
+          <BaseMap height={340} fitPoints={stops.map((s) => s.point)} legendTitle="Journey" legend={[{ label: "Farm", color: "#16A34A" }, { label: "PG collection centre", color: "#7B5AA6" }, { label: "Packhouse", color: "#4E2A84" }, { label: "Buyer", color: "#EC6B24" }, { label: "Route (straight line)", color: "#4E2A84", shape: "line" }]}>
             <FitBounds points={stops.map((s) => s.point)} maxZoom={11} />
             {stops.length > 1 && <Polyline positions={stops.map((s) => toTuple(s.point))} pathOptions={{ color: "#4E2A84", weight: 3, dashArray: "6 6" }} />}
             {stops.map((s, i) => (

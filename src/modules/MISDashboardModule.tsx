@@ -16,6 +16,7 @@ import {
   logReportAccess,
 } from "../data/seed";
 import type { District, LotStage } from "../data/types";
+import { ChartCard, ChartTooltip } from "../components/charts";
 
 const STAGE_COLORS: Record<LotStage, string> = {
   Harvested: "#a78bfa",
@@ -96,18 +97,15 @@ export default function MISDashboardModule() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
-        <Card>
-          <SectionHeader title="Order Value by District" subtitle="Gross realised order value, Rs '000" />
-          <ResponsiveContainer width="100%" height={240}>
+        <ChartCard title="Order Value by District" subtitle="Gross realised order value, Rs '000" rows={orderValueByDistrict as unknown as Record<string, unknown>[]} filename="order-value-by-district"><ResponsiveContainer width="100%" height={240}>
             <BarChart data={orderValueByDistrict}>
               <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
               <XAxis dataKey="district" tick={{ fontSize: 10 }} interval={0} angle={-20} textAnchor="end" height={55} />
               <YAxis tick={{ fontSize: 10 }} />
               <Tooltip formatter={(v: number) => [`Rs ${v}K`, "Value"]} />
-              <Bar dataKey="value" fill="#7c3aed" radius={[4, 4, 0, 0]} />
+              <Bar isAnimationActive={false} dataKey="value" fill="#7c3aed" radius={[4, 4, 0, 0]} />
             </BarChart>
-          </ResponsiveContainer>
-        </Card>
+          </ResponsiveContainer></ChartCard>
 
         <Card>
           <SectionHeader title="Inventory Lots by Stage" subtitle="Current distribution across the traceability pipeline" />
@@ -116,12 +114,12 @@ export default function MISDashboardModule() {
           ) : (
             <ResponsiveContainer width="100%" height={240}>
               <PieChart>
-                <Pie data={lotStageData} dataKey="count" nameKey="stage" innerRadius={50} outerRadius={85} paddingAngle={2}>
+                <Pie isAnimationActive={false} data={lotStageData} dataKey="count" nameKey="stage" innerRadius={50} outerRadius={85} paddingAngle={2}>
                   {lotStageData.map((d) => (
                     <Cell key={d.stage} fill={STAGE_COLORS[d.stage]} />
                   ))}
                 </Pie>
-                <Tooltip />
+                <Tooltip content={<ChartTooltip />} />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
               </PieChart>
             </ResponsiveContainer>

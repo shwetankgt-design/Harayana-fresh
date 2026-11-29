@@ -81,3 +81,49 @@ body {
     transform: none;
   }
 }
+
+/* Charts: one quiet style everywhere. */
+.recharts-cartesian-axis-tick-value {
+  fill: #6b6478;
+  font-size: 11px;
+}
+.recharts-legend-item-text {
+  color: #1a1523 !important;
+  font-size: 12px;
+}
+.recharts-cartesian-grid line {
+  stroke: #eeeaf5;
+}
+.recharts-tooltip-wrapper {
+  outline: none;
+}
+
+/* Print / save as PDF: content only, no navigation or floating controls. */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  aside,
+  nav,
+  .no-print,
+  .leaflet-control-container,
+  .fixed {
+    display: none !important;
+  }
+  main {
+    margin-left: 0 !important;
+    padding-top: 0 !important;
+  }
+  body {
+    background: #fff;
+  }
+  .card {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+  html,
+  body,
+  #root {
+    height: auto;
+  }
+}

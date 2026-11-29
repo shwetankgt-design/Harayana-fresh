@@ -12,6 +12,7 @@ import type { Crop, Grade, InventoryLot, LotStage } from "../data/types";
 import { qualityStatus } from "../lib/intelligence";
 import { formatDateTime, formatINR } from "../lib/format";
 import { useLang } from "../lib/i18n";
+import { ChartCard, ChartTooltip } from "../components/charts";
 
 const STAGE_ORDER: LotStage[] = ["Harvested", "Received at Packhouse", "Graded", "Packed", "Dispatched", "Delivered to Buyer"];
 const STAGE_ICON: Record<LotStage, typeof Sprout> = {
@@ -197,66 +198,51 @@ export default function InventoryModule() {
       </Card>
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 mb-4">
-        <Card className="xl:col-span-2">
-          <SectionHeader title="Quantity by crop and stage" subtitle="Qtl" />
-          <ResponsiveContainer width="100%" height={250}>
+        <ChartCard title="Quantity by crop and stage" subtitle="Qtl" className="xl:col-span-2" rows={cropStage as unknown as Record<string, unknown>[]} filename="quantity-by-crop-and-stage"><ResponsiveContainer width="100%" height={250}>
             <BarChart data={cropStage}>
               <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
               <XAxis dataKey="crop" tick={{ fontSize: 11 }} />
               <YAxis tick={{ fontSize: 10 }} />
-              <Tooltip />
+              <Tooltip content={<ChartTooltip />} />
               <Legend wrapperStyle={{ fontSize: 11 }} />
-              {STAGE_ORDER.map((s, i) => <Bar key={s} dataKey={s} stackId="a" fill={STAGE_COLOR[i]} name={t(s)} />)}
+              {STAGE_ORDER.map((s, i) => <Bar isAnimationActive={false} key={s} dataKey={s} stackId="a" fill={STAGE_COLOR[i]} name={t(s)} />)}
             </BarChart>
-          </ResponsiveContainer>
-        </Card>
-        <Card>
-          <SectionHeader title="Freshness" subtitle="Shelf life left, by lot" />
-          <ResponsiveContainer width="100%" height={250}>
+          </ResponsiveContainer></ChartCard>
+        <ChartCard title="Freshness" subtitle="Shelf life left, by lot" rows={fresh as unknown as Record<string, unknown>[]} filename="freshness"><ResponsiveContainer width="100%" height={250}>
             <PieChart>
               <Pie data={fresh} dataKey="value" nameKey="name" innerRadius={45} outerRadius={80} isAnimationActive={false}>
                 {fresh.map((x) => <Cell key={x.name} fill={{ Fresh: "#16A34A", "Use soon": "#F5A623", Expiring: "#EC6B24", Expired: "#DC2626" }[x.name]} />)}
               </Pie>
-              <Tooltip />
+              <Tooltip content={<ChartTooltip />} />
               <Legend wrapperStyle={{ fontSize: 11 }} />
             </PieChart>
-          </ResponsiveContainer>
-        </Card>
-        <Card>
-          <SectionHeader title="Lot age since harvest" />
-          <ResponsiveContainer width="100%" height={210}>
+          </ResponsiveContainer></ChartCard>
+        <ChartCard title="Lot age since harvest" rows={ageBuckets as unknown as Record<string, unknown>[]} filename="lot-age-since-harvest"><ResponsiveContainer width="100%" height={210}>
             <BarChart data={ageBuckets}>
               <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
               <XAxis dataKey="name" tick={{ fontSize: 10 }} />
               <YAxis allowDecimals={false} tick={{ fontSize: 10 }} />
-              <Tooltip />
-              <Bar dataKey="n" name="Lots" fill="#4E2A84" radius={[4, 4, 0, 0]} />
+              <Tooltip content={<ChartTooltip />} />
+              <Bar isAnimationActive={false} dataKey="n" name="Lots" fill="#4E2A84" radius={[4, 4, 0, 0]} />
             </BarChart>
-          </ResponsiveContainer>
-        </Card>
-        <Card>
-          <SectionHeader title="Average time between stages" subtitle="Hours" />
-          <ResponsiveContainer width="100%" height={210}>
+          </ResponsiveContainer></ChartCard>
+        <ChartCard title="Average time between stages" subtitle="Hours" rows={transitions as unknown as Record<string, unknown>[]} filename="average-time-between-stages"><ResponsiveContainer width="100%" height={210}>
             <BarChart data={transitions} layout="vertical" margin={{ left: 30 }}>
               <XAxis type="number" tick={{ fontSize: 10 }} />
               <YAxis type="category" dataKey="step" width={130} tick={{ fontSize: 9 }} />
-              <Tooltip />
-              <Bar dataKey="hours" name="Hours" fill="#EC6B24" radius={[0, 4, 4, 0]} />
+              <Tooltip content={<ChartTooltip />} />
+              <Bar isAnimationActive={false} dataKey="hours" name="Hours" fill="#EC6B24" radius={[0, 4, 4, 0]} />
             </BarChart>
-          </ResponsiveContainer>
-        </Card>
-        <Card>
-          <SectionHeader title="Quantity by location" subtitle="Qtl at each packhouse" />
-          <ResponsiveContainer width="100%" height={210}>
+          </ResponsiveContainer></ChartCard>
+        <ChartCard title="Quantity by location" subtitle="Qtl at each packhouse" rows={byPlace as unknown as Record<string, unknown>[]} filename="quantity-by-location"><ResponsiveContainer width="100%" height={210}>
             <BarChart data={byPlace}>
               <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
               <XAxis dataKey="place" tick={{ fontSize: 9 }} interval={0} />
               <YAxis tick={{ fontSize: 10 }} />
-              <Tooltip />
-              <Bar dataKey="qtl" name="Qtl" fill="#7B5AA6" radius={[4, 4, 0, 0]} />
+              <Tooltip content={<ChartTooltip />} />
+              <Bar isAnimationActive={false} dataKey="qtl" name="Qtl" fill="#7B5AA6" radius={[4, 4, 0, 0]} />
             </BarChart>
-          </ResponsiveContainer>
-        </Card>
+          </ResponsiveContainer></ChartCard>
       </div>
 
       <Card>

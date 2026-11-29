@@ -478,6 +478,9 @@ const HI: Record<string, string> = {
   "Packed": "पैक हुआ",
   "Dispatched": "रवाना",
   "Delivered to Buyer": "खरीदार तक पहुँचा",
+  "Data as of": "डेटा दिनांक",
+  "demo data": "डेमो डेटा",
+  "Print / PDF": "प्रिंट / पीडीएफ",
 };
 
 const LangCtx = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({ lang: "en", setLang: () => {} });

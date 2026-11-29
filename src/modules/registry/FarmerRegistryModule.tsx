@@ -8,6 +8,7 @@ import { producerGroups, pgById } from "../../data/seed";
 import { HARYANA_DISTRICTS } from "../../data/haryanaMaster";
 import { getPersistError, resetRegistry, useRegistry } from "../../lib/registryStore";
 import { registryRows, type RegistryRow, type RegistryStatus } from "../../lib/farmerRegistry";
+import { ChartTooltip, Pager, usePaged } from "../../components/charts";
 
 const STATUS_TONE: Record<RegistryStatus, "neutral" | "warn" | "good"> = {
   "Baseline (seeded)": "neutral",
@@ -63,6 +64,7 @@ export default function FarmerRegistryModule() {
     return [...filtered].sort((a, b) => val(a).localeCompare(val(b)) * sort.dir);
   }, [all, q, district, pg, status, sort]);
 
+  const paged = usePaged(rows, 25);
   const scoped = pgScoped ? all.filter((r) => r.pg_id === role.scopedPgId) : all;
   const submitted = scoped.filter((r) => r.status === "Submitted").length;
   const drafts = scoped.filter((r) => r.status === "Draft").length;
@@ -117,9 +119,9 @@ export default function FarmerRegistryModule() {
             <BarChart data={[...new Set(scoped.map((r) => r.district))].sort().map((d) => ({ district: d, farmers: scoped.filter((r) => r.district === d).length, gps: scoped.filter((r) => r.district === d && r.survey && r.home).length }))}>
               <XAxis dataKey="district" tick={{ fontSize: 11 }} />
               <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-              <Tooltip />
-              <Bar dataKey="farmers" name="Farmers" fill="#4E2A84" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="gps" name="GPS captured" fill="#16A34A" radius={[4, 4, 0, 0]} />
+              <Tooltip content={<ChartTooltip />} />
+              <Bar isAnimationActive={false} dataKey="farmers" name="Farmers" fill="#4E2A84" radius={[4, 4, 0, 0]} />
+              <Bar isAnimationActive={false} dataKey="gps" name="GPS captured" fill="#16A34A" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </Card>
@@ -130,7 +132,7 @@ export default function FarmerRegistryModule() {
               <Pie data={["Male", "Female", "Other"].map((g) => ({ name: g, value: scoped.filter((r) => r.gender === g).length })).filter((x) => x.value)} dataKey="value" nameKey="name" innerRadius={40} outerRadius={65} isAnimationActive={false}>
                 {["#4E2A84", "#EC6B24", "#6B6478"].map((c) => <Cell key={c} fill={c} />)}
               </Pie>
-              <Tooltip />
+              <Tooltip content={<ChartTooltip />} />
               <Legend wrapperStyle={{ fontSize: 11 }} />
             </PieChart>
           </ResponsiveContainer>
@@ -181,7 +183,7 @@ export default function FarmerRegistryModule() {
               </tr>
             </thead>
             <tbody>
-              {rows.slice(0, 300).map((r) => (
+              {paged.rows.map((r) => (
                 <tr key={r.key} className="cursor-pointer hover:bg-gt-purple/5" onClick={() => navigate(`/farmer-registry/${r.key}`)}>
                   <Td className="text-xs font-mono">{r.farmer_id}</Td>
                   <Td className="font-medium">{r.name}<div className="subtle text-[11px]">{r.mobile}</div></Td>
@@ -198,7 +200,7 @@ export default function FarmerRegistryModule() {
             </tbody>
           </Table>
         )}
-        {rows.length > 300 && <p className="subtle text-xs mt-2">Showing the first 300. Narrow the filters or download the CSV for all {rows.length}.</p>}
+        <Pager {...paged} />
       </Card>
     </div>
   );

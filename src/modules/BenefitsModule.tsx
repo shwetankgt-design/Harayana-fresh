@@ -9,6 +9,7 @@ import { farmerById, TODAY } from "../data/seed";
 import { SCHEMES } from "../data/haryanaMaster";
 import { formatDate, formatINR } from "../lib/format";
 import { useLang } from "../lib/i18n";
+import { ChartCard, ChartTooltip } from "../components/charts";
 
 const STATUS_TONE: Record<BenefitStatus, "good" | "warn" | "bad" | "neutral" | "orange"> = {
   Applied: "neutral",
@@ -94,19 +95,16 @@ export default function BenefitsModule() {
       ) : isPgManager ? (
         <>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
-            <Card>
-              <SectionHeader title="Claims by status" />
-              <ResponsiveContainer width="100%" height={220}>
+            <ChartCard title="Claims by status" rows={statusChart as unknown as Record<string, unknown>[]} filename="claims-by-status"><ResponsiveContainer width="100%" height={220}>
                 <BarChart data={statusChart} layout="vertical" margin={{ left: 20 }}>
                   <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} />
                   <YAxis type="category" dataKey="status" width={100} tick={{ fontSize: 10 }} />
-                  <Tooltip />
-                  <Bar dataKey="n" radius={[0, 4, 4, 0]}>
+                  <Tooltip content={<ChartTooltip />} />
+                  <Bar isAnimationActive={false} dataKey="n" radius={[0, 4, 4, 0]}>
                     {statusChart.map((s, i) => <Cell key={s.status} fill={["#6B6478", "#EC6B24", "#D97706", "#16A34A", "#DC2626"][i]} />)}
                   </Bar>
                 </BarChart>
-              </ResponsiveContainer>
-            </Card>
+              </ResponsiveContainer></ChartCard>
             <Card className="lg:col-span-2">
               <SectionHeader title="Members to follow up" subtitle="Pending claims, oldest first" />
               {pending.length === 0 ? (

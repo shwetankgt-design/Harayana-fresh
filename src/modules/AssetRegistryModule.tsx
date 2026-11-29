@@ -15,6 +15,7 @@ import { inHaryana } from "../lib/geo";
 import { assetDetail, utilisationBand } from "../lib/assetDetail";
 import { formatINR } from "../lib/format";
 import { useLang } from "../lib/i18n";
+import { ChartCard, ChartTooltip, Pager, usePaged } from "../components/charts";
 
 export const ASSET_COLORS: Record<AssetType, string> = {
   "Integrated Pack House (Hub)": "#4E2A84",
@@ -82,6 +83,7 @@ export default function AssetRegistryModule() {
     (!f.condition || d.condition === f.condition) &&
     (f.showMandis || a.type !== "APMC Mandi")
   );
+  const paged = usePaged(filtered, 20);
   const infra = filtered.filter(({ a }) => a.type !== "APMC Mandi");
   const operational = infra.filter(({ a }) => a.status === "Operational");
   const utils = operational.map(({ d }) => d.utilisation_pct).filter((u) => u > 0);
@@ -221,58 +223,46 @@ export default function AssetRegistryModule() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
-        <Card>
-          <SectionHeader title="Assets by type" />
-          <ResponsiveContainer width="100%" height={200}>
+        <ChartCard title="Assets by type" rows={byType as unknown as Record<string, unknown>[]} filename="assets-by-type"><ResponsiveContainer width="100%" height={200}>
             <BarChart data={byType} layout="vertical" margin={{ left: 10 }}>
               <XAxis type="number" allowDecimals={false} tick={{ fontSize: 10 }} />
               <YAxis type="category" dataKey="type" width={110} tick={{ fontSize: 10 }} />
-              <Tooltip />
-              <Bar dataKey="n" radius={[0, 4, 4, 0]}>{byType.map((b) => <Cell key={b.type} fill={b.fill} />)}</Bar>
+              <Tooltip content={<ChartTooltip />} />
+              <Bar isAnimationActive={false} dataKey="n" radius={[0, 4, 4, 0]}>{byType.map((b) => <Cell key={b.type} fill={b.fill} />)}</Bar>
             </BarChart>
-          </ResponsiveContainer>
-        </Card>
-        <Card>
-          <SectionHeader title="Status" />
-          <ResponsiveContainer width="100%" height={200}>
+          </ResponsiveContainer></ChartCard>
+        <ChartCard title="Status" rows={byStatus as unknown as Record<string, unknown>[]} filename="status"><ResponsiveContainer width="100%" height={200}>
             <PieChart>
               <Pie data={byStatus} dataKey="value" nameKey="name" innerRadius={40} outerRadius={70} isAnimationActive={false}>
                 {byStatus.map((s, i) => <Cell key={s.name} fill={["#16A34A", "#F5A623", "#6B6478", "#DC2626"][i % 4]} />)}
               </Pie>
-              <Tooltip />
+              <Tooltip content={<ChartTooltip />} />
               <Legend wrapperStyle={{ fontSize: 11 }} />
             </PieChart>
-          </ResponsiveContainer>
-        </Card>
-        <Card>
-          <SectionHeader title="Capacity by district" subtitle="Handling MT/day; storage in tens of MT" />
-          <ResponsiveContainer width="100%" height={200}>
+          </ResponsiveContainer></ChartCard>
+        <ChartCard title="Capacity by district" subtitle="Handling MT/day; storage in tens of MT" rows={byDistrict as unknown as Record<string, unknown>[]} filename="capacity-by-district"><ResponsiveContainer width="100%" height={200}>
             <BarChart data={byDistrict}>
               <XAxis dataKey="district" tick={{ fontSize: 9 }} interval={0} angle={-30} textAnchor="end" height={45} />
               <YAxis tick={{ fontSize: 10 }} />
-              <Tooltip />
-              <Bar dataKey="handling" name="Handling MT/day" fill="#4E2A84" />
-              <Bar dataKey="storage" name="Storage (x10 MT)" fill="#2563EB" />
+              <Tooltip content={<ChartTooltip />} />
+              <Bar isAnimationActive={false} dataKey="handling" name="Handling MT/day" fill="#4E2A84" />
+              <Bar isAnimationActive={false} dataKey="storage" name="Storage (x10 MT)" fill="#2563EB" />
             </BarChart>
-          </ResponsiveContainer>
-        </Card>
-        <Card>
-          <SectionHeader title="Utilisation bands" subtitle="Operational assets" />
-          <ResponsiveContainer width="100%" height={200}>
+          </ResponsiveContainer></ChartCard>
+        <ChartCard title="Utilisation bands" subtitle="Operational assets" rows={bands as unknown as Record<string, unknown>[]} filename="utilisation-bands"><ResponsiveContainer width="100%" height={200}>
             <BarChart data={bands}>
               <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
               <XAxis dataKey="band" tick={{ fontSize: 9 }} />
               <YAxis allowDecimals={false} tick={{ fontSize: 10 }} />
-              <Tooltip />
-              <Bar dataKey="n" radius={[4, 4, 0, 0]}>{bands.map((b, i) => <Cell key={b.band} fill={["#6B6478", "#DC2626", "#F5A623", "#16A34A"][i]} />)}</Bar>
+              <Tooltip content={<ChartTooltip />} />
+              <Bar isAnimationActive={false} dataKey="n" radius={[4, 4, 0, 0]}>{bands.map((b, i) => <Cell key={b.band} fill={["#6B6478", "#DC2626", "#F5A623", "#16A34A"][i]} />)}</Bar>
             </BarChart>
-          </ResponsiveContainer>
-        </Card>
+          </ResponsiveContainer></ChartCard>
       </div>
 
       <Card className="mb-4">
         <SectionHeader title="Asset map" subtitle="Colour shows asset type; faded markers are not yet operational. Click a marker for details." />
-        <BaseMap height={420}>
+        <BaseMap height={420} fitPoints={filtered.map(({ a }) => a)} legendTitle="Asset types" legend={ASSET_TYPES.map((ty) => ({ label: ty, color: ASSET_COLORS[ty] }))}>
           {filtered.length > 0 && <FitBounds points={filtered.map(({ a }) => a)} maxZoom={12} />}
           {filtered.map(({ a, d }) => (
             <CircleMarker key={a.asset_id} center={toTuple(a)} radius={a.type === "APMC Mandi" ? 5 : 6 + Math.min(8, (Number(a.capacity_mt) || 0) / 10)} eventHandlers={{ click: () => setSelected(a.asset_id) }} pathOptions={{ color: ASSET_COLORS[a.type], fillColor: ASSET_COLORS[a.type], fillOpacity: a.status === "Operational" ? 0.8 : 0.25, weight: 2 }}>
@@ -318,10 +308,11 @@ export default function AssetRegistryModule() {
         {filtered.length === 0 ? (
           <EmptyState icon={<Warehouse size={20} />} title="No assets match" body="Change the filters or add an asset." />
         ) : (
+          <>
           <Table>
             <thead><tr><Th>Asset</Th><Th>Type</Th><Th>District</Th><Th>Owner</Th><Th>Capacity (MT)</Th><Th>Utilisation</Th><Th>Condition</Th><Th>Linked PGs</Th><Th>Status</Th>{canEdit && <Th>Actions</Th>}</tr></thead>
             <tbody>
-              {filtered.map(({ a, d }) => (
+              {paged.rows.map(({ a, d }) => (
                 <tr key={a.asset_id} className={`cursor-pointer hover:bg-gt-purple/5 ${selected === a.asset_id ? "bg-gt-purple/5" : ""}`} onClick={() => setSelected(a.asset_id)}>
                   <Td className="font-medium">{a.name}<div className="subtle text-[11px]">{a.source === "captured" ? "Captured" : "Seeded"}{a.location_simulated ? ", approximate location" : ""}</div></Td>
                   <Td className="text-xs">{a.type}</Td>
@@ -353,6 +344,8 @@ export default function AssetRegistryModule() {
               ))}
             </tbody>
           </Table>
+          <Pager {...paged} />
+          </>
         )}
       </Card>
     </div>

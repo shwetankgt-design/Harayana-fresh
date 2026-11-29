@@ -229,13 +229,13 @@ export function FarmerChatbot() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="fixed bottom-6 left-6 lg:left-[280px] z-40 inline-flex items-center gap-2 rounded-full bg-gt-orange text-white px-4 py-3 shadow-cardhover hover:bg-gt-orange-dark"
+          className="no-print fixed bottom-6 left-6 lg:left-[280px] z-40 inline-flex items-center gap-2 rounded-full bg-gt-orange text-white px-4 py-3 shadow-cardhover hover:bg-gt-orange-dark"
         >
           <MessageCircleQuestion size={18} /> {L(lang, "Ask Kisan Mitra", "किसान मित्र से पूछें")}
         </button>
       )}
       {open && (
-        <div className="fixed bottom-6 left-4 lg:left-[280px] z-40 w-[calc(100vw-2rem)] max-w-sm h-[32rem] flex flex-col rounded-2xl bg-white shadow-cardhover border border-border overflow-hidden">
+        <div className="no-print fixed bottom-6 left-4 lg:left-[280px] z-40 w-[calc(100vw-2rem)] max-w-sm h-[32rem] flex flex-col rounded-2xl bg-white shadow-cardhover border border-border overflow-hidden">
           <div className="flex items-center justify-between px-4 py-3 bg-gt-purple text-white">
             <div className="flex items-center gap-2">
               <Bot size={18} />

@@ -6,6 +6,7 @@ import { benefitRecords, farmerById, pgById, TODAY } from "../data/seed";
 import type { BenefitRecord, BenefitScheme, BenefitStatus, District } from "../data/types";
 import { formatDate, formatINR } from "../lib/format";
 import { useLang } from "../lib/i18n";
+import { ChartCard, ChartTooltip } from "../components/charts";
 
 const STATUSES: BenefitStatus[] = ["Applied", "Under Verification", "Sanctioned", "Disbursed", "Rejected"];
 const SCHEMES: BenefitScheme[] = ["MFMB Price Deficiency Payment", "MFMB Bhavantar Bharpai", "MFMB Input Subsidy"];
@@ -105,34 +106,26 @@ export default function BenefitDisbursalModule() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
-        <Card>
-          <SectionHeader title="Claim pipeline" subtitle="Claims that reached each stage (rejected excluded)" />
-          <ResponsiveContainer width="100%" height={230}>
+        <ChartCard title="Claim pipeline" subtitle="Claims that reached each stage (rejected excluded)" rows={funnel as unknown as Record<string, unknown>[]} filename="claim-pipeline"><ResponsiveContainer width="100%" height={230}>
             <BarChart data={funnel} layout="vertical" margin={{ left: 20 }}>
               <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} />
               <YAxis type="category" dataKey="stage" width={110} tick={{ fontSize: 11 }} />
-              <Tooltip />
-              <Bar dataKey="count" fill="#4E2A84" radius={[0, 4, 4, 0]} />
+              <Tooltip content={<ChartTooltip />} />
+              <Bar isAnimationActive={false} dataKey="count" fill="#4E2A84" radius={[0, 4, 4, 0]} />
             </BarChart>
-          </ResponsiveContainer>
-        </Card>
-        <Card>
-          <SectionHeader title="Disbursed vs pending by district" subtitle="Rs thousand" />
-          <ResponsiveContainer width="100%" height={230}>
+          </ResponsiveContainer></ChartCard>
+        <ChartCard title="Disbursed vs pending by district" subtitle="Rs thousand" rows={byDistrict as unknown as Record<string, unknown>[]} filename="disbursed-vs-pending-by-district"><ResponsiveContainer width="100%" height={230}>
             <BarChart data={byDistrict}>
               <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
               <XAxis dataKey="district" tick={{ fontSize: 11 }} />
               <YAxis tick={{ fontSize: 11 }} />
-              <Tooltip />
+              <Tooltip content={<ChartTooltip />} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar dataKey="disbursedK" stackId="a" name={t("Disbursed")} fill="#16A34A" />
-              <Bar dataKey="pendingK" stackId="a" name={t("Pending Claims")} fill="#F5A623" radius={[4, 4, 0, 0]} />
+              <Bar isAnimationActive={false} dataKey="disbursedK" stackId="a" name={t("Disbursed")} fill="#16A34A" />
+              <Bar isAnimationActive={false} dataKey="pendingK" stackId="a" name={t("Pending Claims")} fill="#F5A623" radius={[4, 4, 0, 0]} />
             </BarChart>
-          </ResponsiveContainer>
-        </Card>
-        <Card>
-          <SectionHeader title="Claimed amount by scheme" />
-          <ResponsiveContainer width="100%" height={230}>
+          </ResponsiveContainer></ChartCard>
+        <ChartCard title="Claimed amount by scheme" rows={bySchemeAmt as unknown as Record<string, unknown>[]} filename="claimed-amount-by-scheme"><ResponsiveContainer width="100%" height={230}>
             <PieChart>
               <Pie data={bySchemeAmt} dataKey="value" nameKey="name" innerRadius={50} outerRadius={85} isAnimationActive={false}>
                 {bySchemeAmt.map((s, i) => <Cell key={s.name} fill={COLORS[i]} />)}
@@ -140,22 +133,18 @@ export default function BenefitDisbursalModule() {
               <Tooltip formatter={(v: number) => formatINR(v)} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
             </PieChart>
-          </ResponsiveContainer>
-        </Card>
-        <Card>
-          <SectionHeader title="Pending claims by age" subtitle="Days since application, as of the demo date" />
-          <ResponsiveContainer width="100%" height={230}>
+          </ResponsiveContainer></ChartCard>
+        <ChartCard title="Pending claims by age" subtitle="Days since application, as of the demo date" rows={ageing as unknown as Record<string, unknown>[]} filename="pending-claims-by-age"><ResponsiveContainer width="100%" height={230}>
             <BarChart data={ageing}>
               <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
               <XAxis dataKey="band" tick={{ fontSize: 11 }} />
               <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-              <Tooltip />
-              <Bar dataKey="n" name={t("Pending Claims")} radius={[4, 4, 0, 0]}>
+              <Tooltip content={<ChartTooltip />} />
+              <Bar isAnimationActive={false} dataKey="n" name={t("Pending Claims")} radius={[4, 4, 0, 0]}>
                 {ageing.map((a, i) => <Cell key={a.band} fill={["#16A34A", "#F5A623", "#EC6B24", "#DC2626"][i]} />)}
               </Bar>
             </BarChart>
-          </ResponsiveContainer>
-        </Card>
+          </ResponsiveContainer></ChartCard>
       </div>
 
       <Card className="mb-4">

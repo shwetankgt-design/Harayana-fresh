@@ -28,6 +28,7 @@ import {
 import { formatINR } from "../lib/format";
 import { LangToggle, useLang } from "../lib/i18n";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend, CartesianGrid } from "recharts";
+import { ChartTooltip } from "../components/charts";
 
 const CROP_COLORS = ["#4E2A84", "#EC6B24", "#16A34A", "#2563EB", "#F5A623", "#A6266E"];
 
@@ -214,10 +215,10 @@ export default function Home() {
                 <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
                 <XAxis dataKey="district" tick={{ fontSize: 11 }} />
                 <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip />
+                <Tooltip content={<ChartTooltip />} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="farmers" name={t("Farmers")} fill="#4E2A84" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="pgs" name={t("Producer Groups")} fill="#EC6B24" radius={[4, 4, 0, 0]} />
+                <Bar isAnimationActive={false} dataKey="farmers" name={t("Farmers")} fill="#4E2A84" radius={[4, 4, 0, 0]} />
+                <Bar isAnimationActive={false} dataKey="pgs" name={t("Producer Groups")} fill="#EC6B24" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

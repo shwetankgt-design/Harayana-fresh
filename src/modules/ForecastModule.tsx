@@ -5,6 +5,7 @@ import { Badge, Card, EmptyState, PageHeader, SectionHeader, Table, Td, Th } fro
 import { useRole } from "../lib/role";
 import { demandForecasts, seasonRecommendationsForPg, pgById, DISTRICTS } from "../data/seed";
 import type { District, ForecastTrend } from "../data/types";
+import { ChartTooltip } from "../components/charts";
 
 function StagedBadge() {
   return (
@@ -108,8 +109,8 @@ function ForecastAnalyticalView() {
               <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
               <XAxis dataKey="label" tick={{ fontSize: 10 }} interval={0} angle={-25} textAnchor="end" height={70} />
               <YAxis tick={{ fontSize: 10 }} />
-              <Tooltip />
-              <Bar dataKey="demand" radius={[4, 4, 0, 0]}>
+              <Tooltip content={<ChartTooltip />} />
+              <Bar isAnimationActive={false} dataKey="demand" radius={[4, 4, 0, 0]}>
                 {chartData.map((d, i) => (
                   <Cell key={i} fill={trendColor(d.trend as ForecastTrend)} />
                 ))}

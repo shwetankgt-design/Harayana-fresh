@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
-import { AlertTriangle, CheckCircle2, Clock, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Clock, Info, Printer, XCircle } from "lucide-react";
+import { TODAY } from "../data/seed";
+import { formatDate } from "../lib/format";
 import { useLang, useTNode } from "../lib/i18n";
 
 export function Card({
@@ -58,11 +60,19 @@ export function Badge({ children, tone = "neutral" }: { children: ReactNode; ton
 export function PageHeader({ title, subtitle, icon }: { title: string; subtitle: string; icon?: ReactNode }) {
   const { t } = useLang();
   return (
-    <div className="flex items-center gap-3 mb-5">
+    <div className="flex items-center gap-3 mb-5 flex-wrap">
       {icon && <div className="grid place-items-center w-10 h-10 rounded-xl bg-gt-purple/10 text-gt-purple shrink-0">{icon}</div>}
-      <div>
+      <div className="min-w-0 flex-1">
         <h1 className="text-xl font-bold text-ink">{t(title)}</h1>
         <p className="subtle">{t(subtitle)}</p>
+      </div>
+      <div className="no-print hidden md:flex items-center gap-2 shrink-0">
+        <span className="inline-flex items-center gap-1 rounded-full bg-white border border-border px-2.5 py-1 text-[11px] font-medium text-muted" title="All dates and figures in this demo are measured from this fixed date">
+          {t("Data as of")} {formatDate(TODAY.toISOString())} · {t("demo data")}
+        </span>
+        <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-2.5 py-1 text-xs font-semibold text-gt-purple hover:bg-gt-purple/5" title="Print or save this page as PDF">
+          <Printer size={13} /> {t("Print / PDF")}
+        </button>
       </div>
     </div>
   );
@@ -89,13 +99,35 @@ export function LoadingRows({ rows = 4 }: { rows?: number }) {
   );
 }
 
-export function StatCard({ label, value, sub, tone = "neutral" }: { label: string; value: string; sub?: string; tone?: keyof typeof toneMap }) {
+const accentMap = {
+  good: "border-l-good",
+  warn: "border-l-warn",
+  bad: "border-l-bad",
+  neutral: "border-l-gt-purple/40",
+  orange: "border-l-gt-orange",
+} as const;
+
+// KPI tile: accent edge by tone, optional definition tooltip, trend delta and sparkline.
+export function StatCard({
+  label, value, sub, tone = "neutral", hint, delta, spark,
+}: { label: string; value: string; sub?: string; tone?: keyof typeof toneMap; hint?: string; delta?: ReactNode; spark?: ReactNode }) {
   const { t } = useLang();
   return (
-    <Card>
-      <div className="subtle">{t(label)}</div>
-      <div className="text-2xl font-bold text-ink mt-1">{value}</div>
-      {sub && <div className={`text-xs font-semibold mt-1 ${tone !== "neutral" ? toneMap[tone].split(" ")[1] : "text-muted"}`}>{t(sub)}</div>}
+    <Card className={`border-l-4 ${accentMap[tone]}`}>
+      <div className="flex items-start justify-between gap-2">
+        <div className="subtle leading-snug flex items-start gap-1">
+          <span>{t(label)}</span>
+          {hint && <span title={hint} aria-label={hint} className="text-muted cursor-help mt-0.5 shrink-0"><Info size={11} /></span>}
+        </div>
+        {spark}
+      </div>
+      <div className="text-2xl font-bold text-ink mt-1 tabular-nums leading-tight">{value}</div>
+      {(sub || delta) && (
+        <div className="flex items-center gap-2 mt-1 flex-wrap">
+          {delta}
+          {sub && <span className={`text-xs font-semibold ${tone !== "neutral" ? toneMap[tone].split(" ")[1] : "text-muted"}`}>{t(sub)}</span>}
+        </div>
+      )}
     </Card>
   );
 }

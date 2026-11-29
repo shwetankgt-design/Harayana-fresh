@@ -24,7 +24,7 @@ export function ExecutiveShell({ children }: { children: ReactNode }) {
               <div className="text-white/60 text-[10px] font-medium tracking-wide">{t("DIGITAL PLATFORM")}</div>
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="no-print flex items-center gap-3">
             <Link to="/" className="inline-flex items-center gap-1.5 text-white text-xs font-semibold rounded-lg border border-white/30 px-2.5 py-1.5 hover:bg-white/10">
               <HomeIcon size={14} /> {t("Home")}
             </Link>

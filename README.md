@@ -88,6 +88,14 @@ prices, nearest mandis, benefit status, soil and weather, advisories, sales and 
 and the Producer Group, in Hindi or English, from the farmer's own platform data. It is rule-based (no
 AI model or external service). Unanswered questions can be posted to E-Community.
 
+**Enterprise views**: every dashboard page shows a "Data as of" stamp and a Print / PDF button (print
+hides navigation and floating controls). Chart cards have a CSV download of the data behind them, a
+shared tooltip, and no entrance animation. KPI tiles carry an accent edge, optional trend lines and
+definition tooltips. Long tables page 20 to 25 rows at a time. Maps have a legend, fit-to-data and
+full-screen buttons, a scale bar, a live coordinate readout and three base layers (street, light,
+satellite). Shared pieces live in `src/components/charts.tsx`, `src/components/ui.tsx` and
+`src/components/map/MapKit.tsx`.
+
 **Home button**: every shell has a Home link (sidebar top, top bar, mobile bar and leadership header).
 
 ## Data

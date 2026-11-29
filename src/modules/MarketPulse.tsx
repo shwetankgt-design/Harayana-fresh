@@ -7,6 +7,7 @@ import type { Crop, District, MarketSignal } from "../data/types";
 import { DISTRICTS } from "../data/seed";
 import { MARKET_CROPS, advisoryFeed, cropBalance, mandiPrices, priceSeries, priceSummary, type Severity } from "../lib/marketData";
 import { useLang } from "../lib/i18n";
+import { ChartCard, ChartTooltip } from "../components/charts";
 
 const COLORS: Record<Crop, string> = { Kinnow: "#EC6B24", Guava: "#16A34A", Mango: "#F5A623", Tomato: "#DC2626", Potato: "#7B5AA6", Onion: "#2563EB" };
 const SEV_TONE: Record<Severity, "bad" | "warn" | "neutral"> = { High: "bad", Medium: "warn", Low: "neutral" };
@@ -28,9 +29,9 @@ export function PriceTrendPanel({ crops, district, title = "Price trend, last 30
           <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
           <XAxis dataKey="label" tick={{ fontSize: 10 }} interval={4} />
           <YAxis tick={{ fontSize: 10 }} domain={["auto", "auto"]} />
-          <Tooltip />
+          <Tooltip content={<ChartTooltip />} />
           <Legend wrapperStyle={{ fontSize: 12 }} />
-          {crops.map((c) => <Line key={c} type="monotone" dataKey={c} name={t(c)} stroke={COLORS[c]} strokeWidth={2} dot={false} />)}
+          {crops.map((c) => <Line isAnimationActive={false} key={c} type="monotone" dataKey={c} name={t(c)} stroke={COLORS[c]} strokeWidth={2} dot={false} />)}
         </LineChart>
       </ResponsiveContainer>
     </Card>
@@ -188,20 +189,17 @@ export function SupplyDemandChart({ district }: { district?: District }) {
   const { t } = useLang();
   const data = cropBalance(district).map((b) => ({ crop: t(b.crop), supply: b.supply, demand: b.demand }));
   return (
-    <Card>
-      <SectionHeader title="Expected supply vs identified buyer demand" subtitle="Qtl by crop. Supply is member crop plans; demand is buyer requirements." />
-      <ResponsiveContainer width="100%" height={240}>
+    <ChartCard title="Expected supply vs identified buyer demand" subtitle="Qtl by crop. Supply is member crop plans; demand is buyer requirements." rows={data as unknown as Record<string, unknown>[]} filename="expected-supply-vs-identified-buyer-demand"><ResponsiveContainer width="100%" height={240}>
         <BarChart data={data}>
           <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
           <XAxis dataKey="crop" tick={{ fontSize: 11 }} />
           <YAxis tick={{ fontSize: 10 }} />
-          <Tooltip />
+          <Tooltip content={<ChartTooltip />} />
           <Legend wrapperStyle={{ fontSize: 12 }} />
-          <Bar dataKey="supply" name={t("Expected supply")} fill="#4E2A84" radius={[4, 4, 0, 0]} />
-          <Bar dataKey="demand" name={t("Buyer demand")} fill="#EC6B24" radius={[4, 4, 0, 0]} />
+          <Bar isAnimationActive={false} dataKey="supply" name={t("Expected supply")} fill="#4E2A84" radius={[4, 4, 0, 0]} />
+          <Bar isAnimationActive={false} dataKey="demand" name={t("Buyer demand")} fill="#EC6B24" radius={[4, 4, 0, 0]} />
         </BarChart>
-      </ResponsiveContainer>
-    </Card>
+      </ResponsiveContainer></ChartCard>
   );
 }
 

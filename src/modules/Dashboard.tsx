@@ -18,6 +18,7 @@ import { getAdapterStatuses } from "../lib/adapters";
 import { OutcomeKpiRow } from "../components/OutcomeKpis";
 import { formatDate } from "../lib/format";
 import { lotsByPackhouse, ordersByBuyer } from "../data/seed";
+import { ChartCard, ChartTooltip } from "../components/charts";
 
 // Small bar chart used on the persona dashboards.
 function MiniBar({ title, data, color = "#4E2A84" }: { title: string; data: { name: string; value: number }[]; color?: string }) {
@@ -29,8 +30,8 @@ function MiniBar({ title, data, color = "#4E2A84" }: { title: string; data: { na
           <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
           <XAxis dataKey="name" tick={{ fontSize: 10 }} interval={0} />
           <YAxis tick={{ fontSize: 10 }} allowDecimals={false} />
-          <Tooltip />
-          <Bar dataKey="value" fill={color} radius={[4, 4, 0, 0]} />
+          <Tooltip content={<ChartTooltip />} />
+          <Bar isAnimationActive={false} dataKey="value" fill={color} radius={[4, 4, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </Card>
@@ -219,8 +220,8 @@ export default function Dashboard() {
             <YAxis tick={{ fontSize: 11 }} label={{ value: "Qtl", angle: -90, position: "insideLeft", fontSize: 11 }} />
             <Tooltip formatter={(v: number, name: string) => [`${v.toLocaleString("en-IN")} Qtl`, name]} />
             <Legend wrapperStyle={{ fontSize: 12 }} />
-            <Bar dataKey="demand_qtl" name="Demand (Qtl)" fill="#7B5AA6" radius={[4, 4, 0, 0]} />
-            <Bar dataKey="fulfilled_qtl" name="Fulfilled (Qtl)" fill="#EC6B24" radius={[4, 4, 0, 0]} />
+            <Bar isAnimationActive={false} dataKey="demand_qtl" name="Demand (Qtl)" fill="#7B5AA6" radius={[4, 4, 0, 0]} />
+            <Bar isAnimationActive={false} dataKey="fulfilled_qtl" name="Fulfilled (Qtl)" fill="#EC6B24" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
         <div className="grid grid-cols-3 gap-3 mt-3">
@@ -250,20 +251,17 @@ export default function Dashboard() {
             ))}
           </div>
         </Card>
-        <Card>
-          <SectionHeader title="Producer Groups by District" subtitle="Groups and registered members per district" />
-          <ResponsiveContainer width="100%" height={240}>
+        <ChartCard title="Producer Groups by District" subtitle="Groups and registered members per district" rows={groupsByDistrict as unknown as Record<string, unknown>[]} filename="producer-groups-by-district"><ResponsiveContainer width="100%" height={240}>
             <BarChart data={groupsByDistrict} margin={{ left: 4, right: 12, top: 8 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
               <XAxis dataKey="district" tick={{ fontSize: 11 }} />
               <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-              <Tooltip />
+              <Tooltip content={<ChartTooltip />} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar dataKey="groups" name="Producer Groups" fill="#4E2A84" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="members" name="Registered Members" fill="#F5A623" radius={[4, 4, 0, 0]} />
+              <Bar isAnimationActive={false} dataKey="groups" name="Producer Groups" fill="#4E2A84" radius={[4, 4, 0, 0]} />
+              <Bar isAnimationActive={false} dataKey="members" name="Registered Members" fill="#F5A623" radius={[4, 4, 0, 0]} />
             </BarChart>
-          </ResponsiveContainer>
-        </Card>
+          </ResponsiveContainer></ChartCard>
       </div>
 
       {failedAdapters > 0 && (

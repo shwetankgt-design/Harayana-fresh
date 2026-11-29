@@ -1,8 +1,10 @@
 import { Gauge } from "lucide-react";
 import { Badge, Card, CompletenessBar, PageHeader, SectionHeader, StatCard, Table, Td, Th } from "../components/ui";
 import { farmerMembers, producerGroups } from "../data/seed";
+import { Pager, usePaged } from "../components/charts";
 
 export default function DataCompletenessModule() {
+  const paged = usePaged([...farmerMembers].sort((a, b) => a.data_completeness_pct - b.data_completeness_pct), 20);
   const avg = Math.round(farmerMembers.reduce((a, m) => a + m.data_completeness_pct, 0) / farmerMembers.length);
   const below60 = farmerMembers.filter((m) => m.data_completeness_pct < 60).length;
   const linkedFarmTrace = farmerMembers.filter((m) => m.farm_trace_id).length;
@@ -69,8 +71,7 @@ export default function DataCompletenessModule() {
             </tr>
           </thead>
           <tbody>
-            {[...farmerMembers]
-              .sort((a, b) => a.data_completeness_pct - b.data_completeness_pct)
+            {paged.rows
               .map((m) => (
                 <tr key={m.farmer_id}>
                   <Td className="font-medium">{m.name}</Td>
@@ -83,6 +84,7 @@ export default function DataCompletenessModule() {
               ))}
           </tbody>
         </Table>
+        <Pager {...paged} />
       </Card>
     </div>
   );

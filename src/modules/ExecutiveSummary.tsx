@@ -13,15 +13,19 @@ import { qualityStatus } from "../lib/intelligence";
 import { formatINR } from "../lib/format";
 import { useRegistry } from "../lib/registryStore";
 import { useLang } from "../lib/i18n";
+import { ChartCard, ChartTooltip, Sparkline } from "../components/charts";
 
 const COLORS = ["#4E2A84", "#EC6B24", "#16A34A", "#2563EB", "#F5A623", "#A6266E", "#0F766E"];
 
-function Kpi({ label, value, sub }: { label: string; value: string; sub?: string }) {
+function Kpi({ label, value, sub, spark }: { label: string; value: string; sub?: string; spark?: number[] }) {
   const { t } = useLang();
   return (
     <div className="rounded-lg border border-border bg-white px-3 py-2.5">
       <div className="subtle text-[11px] leading-snug">{t(label)}</div>
-      <div className="text-lg font-bold text-ink leading-tight mt-0.5">{value}</div>
+      <div className="flex items-end justify-between gap-2">
+        <div className="text-lg font-bold text-ink leading-tight mt-0.5 tabular-nums">{value}</div>
+        {spark && <Sparkline data={spark} width={64} height={22} />}
+      </div>
       {sub && <div className="text-[11px] text-muted mt-0.5">{t(sub)}</div>}
     </div>
   );
@@ -73,6 +77,14 @@ export default function ExecutiveSummary() {
     };
   }, [registry]);
 
+  // Cumulative series by date, for the small trend lines on the tiles.
+  const orderDays = [...new Set(orders.map((o) => o.placed_on))].sort();
+  const cumGmv = orderDays.map((d) => k.live.filter((o) => o.placed_on <= d).reduce((s, o) => s + o.quantity_qtl * o.agreed_price_per_qtl, 0));
+  const cumDelivered = orderDays.map((d) => orders.filter((o) => o.status === "Delivered" && o.placed_on <= d).length);
+  const claimDays = [...new Set(benefitRecords.map((b) => b.applied_on))].sort();
+  const cumClaims = claimDays.map((d) => benefitRecords.filter((b) => b.applied_on <= d).length);
+  const disbDays = [...new Set(benefitRecords.filter((b) => b.disbursed_on).map((b) => b.disbursed_on as string))].sort();
+  const cumDisb = disbDays.map((d) => benefitRecords.filter((b) => b.disbursed_on && b.disbursed_on <= d).reduce((s, b) => s + (b.amount_disbursed ?? 0), 0));
   const district = DISTRICTS.map((d) => {
     const dOrders = k.live.filter((o) => listingById(o.listing_id)?.district === d);
     return {
@@ -110,8 +122,8 @@ export default function ExecutiveSummary() {
         </KpiGroup>
         <KpiGroup title="Production and market" icon={ShoppingCart}>
           <Kpi label="Expected production" value={`${Math.round(k.production).toLocaleString("en-IN")} Qtl`} sub="All 2026-27 crop plans" />
-          <Kpi label="Marketplace value" value={formatINR(k.gmv)} sub={`${k.live.length} live orders`} />
-          <Kpi label="Order fulfilment" value={pct(k.delivered, k.live.length)} sub={`${k.delivered} delivered`} />
+          <Kpi label="Marketplace value" value={formatINR(k.gmv)} sub={`${k.live.length} live orders`} spark={cumGmv} />
+          <Kpi label="Order fulfilment" value={pct(k.delivered, k.live.length)} sub={`${k.delivered} delivered`} spark={cumDelivered} />
           <Kpi label="Disputed orders" value={String(k.disputed)} />
           <Kpi label="Active listings" value={String(listings.filter((l) => l.status === "Active").length)} />
           <Kpi label="Open auctions" value={String(auctions.filter((a) => a.status === "Open").length)} />
@@ -125,8 +137,8 @@ export default function ExecutiveSummary() {
           <Kpi label="QC pass rate" value={pct(k.qcPassed, inventoryLots.length)} />
         </KpiGroup>
         <KpiGroup title="Beneficiary services" icon={HandCoins}>
-          <Kpi label="Benefit claims" value={String(benefitRecords.length)} />
-          <Kpi label="Amount disbursed" value={formatINR(k.disbursed)} />
+          <Kpi label="Benefit claims" value={String(benefitRecords.length)} spark={cumClaims} />
+          <Kpi label="Amount disbursed" value={formatINR(k.disbursed)} spark={cumDisb} />
           <Kpi label="Pending claims" value={String(k.pending)} />
           <Kpi label="Approval rate" value={pct(k.approved, k.decided.length)} sub="Of decided claims" />
         </KpiGroup>
@@ -137,24 +149,19 @@ export default function ExecutiveSummary() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
-        <Card>
-          <SectionHeader title="District performance" subtitle="Expected production (Qtl) and marketplace value (Rs lakh)" />
-          <ResponsiveContainer width="100%" height={260}>
+        <ChartCard title="District performance" subtitle="Expected production (Qtl) and marketplace value (Rs lakh)" rows={district as unknown as Record<string, unknown>[]} filename="district-performance"><ResponsiveContainer width="100%" height={260}>
             <BarChart data={district}>
               <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
               <XAxis dataKey="district" tick={{ fontSize: 11 }} />
               <YAxis yAxisId="l" tick={{ fontSize: 11 }} />
               <YAxis yAxisId="r" orientation="right" tick={{ fontSize: 11 }} />
-              <Tooltip />
+              <Tooltip content={<ChartTooltip />} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar yAxisId="l" dataKey="production" name={t("Expected production")} fill="#4E2A84" radius={[4, 4, 0, 0]} />
-              <Bar yAxisId="r" dataKey="gmvL" name={t("Marketplace value")} fill="#EC6B24" radius={[4, 4, 0, 0]} />
+              <Bar isAnimationActive={false} yAxisId="l" dataKey="production" name={t("Expected production")} fill="#4E2A84" radius={[4, 4, 0, 0]} />
+              <Bar isAnimationActive={false} yAxisId="r" dataKey="gmvL" name={t("Marketplace value")} fill="#EC6B24" radius={[4, 4, 0, 0]} />
             </BarChart>
-          </ResponsiveContainer>
-        </Card>
-        <Card>
-          <SectionHeader title="Crop mix" subtitle="Share of expected production" />
-          <ResponsiveContainer width="100%" height={260}>
+          </ResponsiveContainer></ChartCard>
+        <ChartCard title="Crop mix" subtitle="Share of expected production" rows={cropMix as unknown as Record<string, unknown>[]} filename="crop-mix"><ResponsiveContainer width="100%" height={260}>
             <PieChart>
               <Pie data={cropMix} dataKey="value" nameKey="name" innerRadius={55} outerRadius={95} paddingAngle={2} isAnimationActive={false}>
                 {cropMix.map((c, i) => <Cell key={c.name} fill={COLORS[i % COLORS.length]} />)}
@@ -162,29 +169,24 @@ export default function ExecutiveSummary() {
               <Tooltip formatter={(v: number) => `${Math.round(v).toLocaleString("en-IN")} Qtl`} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
             </PieChart>
-          </ResponsiveContainer>
-        </Card>
-        <Card>
-          <SectionHeader title="Order value by day" subtitle="Rs thousand, live orders" />
-          <ResponsiveContainer width="100%" height={240}>
+          </ResponsiveContainer></ChartCard>
+        <ChartCard title="Order value by day" subtitle="Rs thousand, live orders" rows={weekly as unknown as Record<string, unknown>[]} filename="order-value-by-day"><ResponsiveContainer width="100%" height={240}>
             <LineChart data={weekly}>
               <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
               <XAxis dataKey="day" tick={{ fontSize: 11 }} />
               <YAxis tick={{ fontSize: 11 }} />
-              <Tooltip />
-              <Line type="monotone" dataKey="valueK" name="Rs '000" stroke="#4E2A84" strokeWidth={2} dot={{ r: 3 }} />
+              <Tooltip content={<ChartTooltip />} />
+              <Line isAnimationActive={false} type="monotone" dataKey="valueK" name="Rs '000" stroke="#4E2A84" strokeWidth={2} dot={{ r: 3 }} />
             </LineChart>
-          </ResponsiveContainer>
-        </Card>
-        <Card>
-          <SectionHeader title="Orders and benefit claims by status" />
+          </ResponsiveContainer></ChartCard>
+        <ChartCard title="Orders and benefit claims by status" subtitle="Left: orders. Right: benefit claims.">
           <div className="grid grid-cols-2 gap-2">
             <ResponsiveContainer width="100%" height={240}>
               <BarChart data={orderStatus} layout="vertical" margin={{ left: 10 }}>
                 <XAxis type="number" tick={{ fontSize: 10 }} allowDecimals={false} />
                 <YAxis type="category" dataKey="status" tick={{ fontSize: 10 }} width={70} />
-                <Tooltip />
-                <Bar dataKey="count" fill="#7B5AA6" radius={[0, 4, 4, 0]} />
+                <Tooltip content={<ChartTooltip />} />
+                <Bar isAnimationActive={false} dataKey="count" fill="#7B5AA6" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
             <ResponsiveContainer width="100%" height={240}>
@@ -192,12 +194,12 @@ export default function ExecutiveSummary() {
                 <Pie data={benefitStatus} dataKey="value" nameKey="name" outerRadius={75} isAnimationActive={false}>
                   {benefitStatus.map((b, i) => <Cell key={b.name} fill={COLORS[i % COLORS.length]} />)}
                 </Pie>
-                <Tooltip />
+                <Tooltip content={<ChartTooltip />} />
                 <Legend wrapperStyle={{ fontSize: 10 }} />
               </PieChart>
             </ResponsiveContainer>
           </div>
-        </Card>
+        </ChartCard>
       </div>
     </div>
   );

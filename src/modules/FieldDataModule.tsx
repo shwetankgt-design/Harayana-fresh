@@ -7,6 +7,7 @@ import { DISTRICTS, farmerById } from "../data/seed";
 import { avg, allFieldProfiles, profilesForFarmer, type FieldProfile, type Level } from "../lib/fieldSim";
 import { formatDateTime } from "../lib/format";
 import { useLang } from "../lib/i18n";
+import { ChartCard, ChartTooltip } from "../components/charts";
 
 const LEVEL_TONE: Record<Level, "good" | "warn" | "bad"> = { Low: "good", Medium: "warn", High: "bad" };
 const NUTRIENT_TONE: Record<Level, "bad" | "warn" | "good"> = { Low: "bad", Medium: "warn", High: "good" };
@@ -75,9 +76,9 @@ function ParcelCard({ p }: { p: FieldProfile }) {
             <XAxis dataKey="label" tick={{ fontSize: 9 }} interval={6} />
             <YAxis yAxisId="m" tick={{ fontSize: 9 }} domain={[0, 80]} />
             <YAxis yAxisId="r" orientation="right" tick={{ fontSize: 9 }} />
-            <Tooltip />
-            <Bar yAxisId="r" dataKey="rain" name="Rain mm" fill="#93C5FD" />
-            <Line yAxisId="m" type="monotone" dataKey="moisture" name="Moisture %" stroke="#4E2A84" strokeWidth={2} dot={false} />
+            <Tooltip content={<ChartTooltip />} />
+            <Bar isAnimationActive={false} yAxisId="r" dataKey="rain" name="Rain mm" fill="#93C5FD" />
+            <Line isAnimationActive={false} yAxisId="m" type="monotone" dataKey="moisture" name="Moisture %" stroke="#4E2A84" strokeWidth={2} dot={false} />
             <ReferenceLine yAxisId="m" y={p.irrigation.threshold} stroke="#DC2626" strokeDasharray="4 4" />
           </ComposedChart>
         </ResponsiveContainer>
@@ -250,62 +251,50 @@ function FieldDataOversightView() {
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 mb-4">
-        <Card>
-          <SectionHeader title="Soil moisture and rain trend" subtitle="Average across the parcels shown, last 30 days" />
-          <ResponsiveContainer width="100%" height={260}>
+        <ChartCard title="Soil moisture and rain trend" subtitle="Average across the parcels shown, last 30 days" rows={trend as unknown as Record<string, unknown>[]} filename="soil-moisture-and-rain-trend"><ResponsiveContainer width="100%" height={260}>
             <ComposedChart data={trend}>
               <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
               <XAxis dataKey="label" tick={{ fontSize: 10 }} interval={4} />
               <YAxis yAxisId="m" tick={{ fontSize: 10 }} />
               <YAxis yAxisId="r" orientation="right" tick={{ fontSize: 10 }} />
-              <Tooltip />
+              <Tooltip content={<ChartTooltip />} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar yAxisId="r" dataKey="rain" name="Rain (mm)" fill="#93C5FD" />
-              <Line yAxisId="m" type="monotone" dataKey="moisture" name="Moisture (%)" stroke="#4E2A84" strokeWidth={2} dot={false} />
-              <Line yAxisId="m" type="monotone" dataKey="tmax" name="Max temp (°C)" stroke="#EC6B24" strokeWidth={2} dot={false} />
+              <Bar isAnimationActive={false} yAxisId="r" dataKey="rain" name="Rain (mm)" fill="#93C5FD" />
+              <Line isAnimationActive={false} yAxisId="m" type="monotone" dataKey="moisture" name="Moisture (%)" stroke="#4E2A84" strokeWidth={2} dot={false} />
+              <Line isAnimationActive={false} yAxisId="m" type="monotone" dataKey="tmax" name="Max temp (°C)" stroke="#EC6B24" strokeWidth={2} dot={false} />
             </ComposedChart>
-          </ResponsiveContainer>
-        </Card>
-        <Card>
-          <SectionHeader title="District comparison" subtitle="Average moisture (%) and flagged parcels" />
-          <ResponsiveContainer width="100%" height={260}>
+          </ResponsiveContainer></ChartCard>
+        <ChartCard title="District comparison" subtitle="Average moisture (%) and flagged parcels" rows={byDistrict as unknown as Record<string, unknown>[]} filename="district-comparison"><ResponsiveContainer width="100%" height={260}>
             <BarChart data={byDistrict}>
               <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
               <XAxis dataKey="district" tick={{ fontSize: 11 }} />
               <YAxis tick={{ fontSize: 10 }} />
-              <Tooltip />
+              <Tooltip content={<ChartTooltip />} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar dataKey="moisture" name="Moisture %" fill="#4E2A84" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="flagged" name="Flagged parcels" fill="#EC6B24" radius={[4, 4, 0, 0]} />
+              <Bar isAnimationActive={false} dataKey="moisture" name="Moisture %" fill="#4E2A84" radius={[4, 4, 0, 0]} />
+              <Bar isAnimationActive={false} dataKey="flagged" name="Flagged parcels" fill="#EC6B24" radius={[4, 4, 0, 0]} />
             </BarChart>
-          </ResponsiveContainer>
-        </Card>
-        <Card>
-          <SectionHeader title="Alerts by type" />
-          <ResponsiveContainer width="100%" height={240}>
+          </ResponsiveContainer></ChartCard>
+        <ChartCard title="Alerts by type" rows={flagCounts as unknown as Record<string, unknown>[]} filename="alerts-by-type"><ResponsiveContainer width="100%" height={240}>
             <PieChart>
               <Pie data={flagCounts} dataKey="value" nameKey="name" innerRadius={45} outerRadius={85} isAnimationActive={false}>
                 {flagCounts.map((_, i) => <Cell key={i} fill={["#D97706", "#EC6B24", "#2563EB", "#DC2626", "#7B5AA6", "#6B6478", "#0F766E"][i % 7]} />)}
               </Pie>
-              <Tooltip />
+              <Tooltip content={<ChartTooltip />} />
               <Legend wrapperStyle={{ fontSize: 11 }} />
             </PieChart>
-          </ResponsiveContainer>
-        </Card>
-        <Card>
-          <SectionHeader title="Crop greenness and moisture by crop" subtitle="NDVI (x100) and moisture %" />
-          <ResponsiveContainer width="100%" height={240}>
+          </ResponsiveContainer></ChartCard>
+        <ChartCard title="Crop greenness and moisture by crop" subtitle="NDVI (x100) and moisture %"><ResponsiveContainer width="100%" height={240}>
             <BarChart data={byCrop.map((c) => ({ ...c, ndvi: Math.round(c.ndvi * 100) }))}>
               <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
               <XAxis dataKey="crop" tick={{ fontSize: 11 }} />
               <YAxis tick={{ fontSize: 10 }} />
-              <Tooltip />
+              <Tooltip content={<ChartTooltip />} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar dataKey="ndvi" name="NDVI x100" fill="#16A34A" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="moisture" name="Moisture %" fill="#4E2A84" radius={[4, 4, 0, 0]} />
+              <Bar isAnimationActive={false} dataKey="ndvi" name="NDVI x100" fill="#16A34A" radius={[4, 4, 0, 0]} />
+              <Bar isAnimationActive={false} dataKey="moisture" name="Moisture %" fill="#4E2A84" radius={[4, 4, 0, 0]} />
             </BarChart>
-          </ResponsiveContainer>
-        </Card>
+          </ResponsiveContainer></ChartCard>
       </div>
 
       <Card className="mb-4">

@@ -11,6 +11,8 @@ import { registryRows } from "../lib/farmerRegistry";
 import { haversineMeters } from "../lib/geo";
 import { ASSET_COLORS, useAllAssets } from "./AssetRegistryModule";
 import { useLang } from "../lib/i18n";
+import { downloadCsv } from "../components/charts";
+import { Download } from "lucide-react";
 
 type Layer = "farmers" | "plots" | "pgs" | "links" | "catchment" | "bubbles" | AssetType;
 type Metric = "farmers" | "production" | "capacity" | "underserved";
@@ -141,7 +143,20 @@ export default function GeoSingleViewModule() {
             </button>
           ))}
         </div>
-        <BaseMap height={600}>
+        <BaseMap
+          height={600}
+          fitPoints={focus}
+          legendTitle="Map key"
+          legend={[
+            { label: "Farmer (GPS captured)", color: "#B45309" },
+            { label: "Farmer (simulated location)", color: "#F5A623" },
+            { label: `Farmer beyond ${f.radiusKm} km of a centre`, color: "#DC2626" },
+            { label: "Producer Group", color: "#14B8A6" },
+            { label: "Catchment ring", color: "#7B5AA6", shape: "ring" },
+            { label: "Suggested new centre", color: "#DC2626", shape: "ring" },
+            ...ASSET_TYPES.map((ty) => ({ label: ty, color: ASSET_COLORS[ty] })),
+          ]}
+        >
           {focus.length > 0 && <FitBounds points={focus} maxZoom={f.district || f.pg ? 11 : 8} />}
 
           {on("bubbles") && districtStats.map((d) => metricValue(d) > 0 && (
@@ -218,7 +233,7 @@ export default function GeoSingleViewModule() {
           <p className="subtle text-xs mt-3">Distances are straight-line. Seeded farmer locations are simulated, so treat these as indicative.</p>
         </Card>
         <Card className="lg:col-span-2">
-          <SectionHeader title="District supply and infrastructure" subtitle="Expected production against season handling capacity (MT/day x 10 x 120 days). Click a row to focus the map." />
+          <SectionHeader title="District supply and infrastructure" subtitle="Expected production against season handling capacity (MT/day x 10 x 120 days). Click a row to focus the map." right={<button className="no-print btn-ghost !py-1 text-xs" onClick={() => downloadCsv("district-supply-infrastructure", districtStats.map((d) => ({ District: d.name, Farmers: d.farmers, "Expected production Qtl": d.production, "Handling MT/day": d.handling, "Capacity cover %": d.cover, "Underserved farmers": d.under, Mandis: d.mandis })))}><Download size={12} /> CSV</button>} />
           <Table>
             <thead><tr><Th>District</Th><Th>Farmers</Th><Th>Expected production (Qtl)</Th><Th>Handling (MT/day)</Th><Th>Capacity cover</Th><Th>Underserved</Th><Th>Mandis</Th></tr></thead>
             <tbody>
@@ -240,7 +255,7 @@ export default function GeoSingleViewModule() {
 
       {gapVillages.length > 0 && (
         <Card>
-          <SectionHeader title="Coverage gaps by village" subtitle={`Farmers more than ${f.radiusKm} km from an operational centre or pack house`} />
+          <SectionHeader title="Coverage gaps by village" subtitle={`Farmers more than ${f.radiusKm} km from an operational centre or pack house`} right={<button className="no-print btn-ghost !py-1 text-xs" onClick={() => downloadCsv("coverage-gaps-by-village", gapVillages.map((v) => ({ Village: v.village, District: v.district, "Underserved farmers": v.n, Latitude: v.lat.toFixed(5), Longitude: v.lng.toFixed(5) })))}><Download size={12} /> CSV</button>} />
           <Table>
             <thead><tr><Th>Village</Th><Th>District</Th><Th>Underserved farmers</Th></tr></thead>
             <tbody>{gapVillages.slice(0, 10).map((v) => <tr key={`${v.district}-${v.village}`}><Td className="font-medium">{v.village}</Td><Td>{v.district}</Td><Td>{v.n}</Td></tr>)}</tbody>
