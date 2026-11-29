@@ -1,5 +1,5 @@
-import { NavLink } from "react-router-dom";
-import { LayoutDashboard, UserCircle2, Users, Sprout, BookOpen, RefreshCw, Gauge, Menu, X, ChevronDown, Check, PackageSearch, Search, ClipboardList, Gavel, Activity, Boxes, Receipt, HandCoins, Landmark, MessagesSquare, Megaphone, ShieldAlert, TrendingUp, Satellite, Sparkles, FileBarChart, Target, Layers, BadgeCheck, UserPlus, Map as MapIcon, Warehouse, Database, ScanSearch, Gauge as GaugeIcon } from "lucide-react";
+import { Link, NavLink } from "react-router-dom";
+import { LayoutDashboard, UserCircle2, Users, Sprout, BookOpen, RefreshCw, Gauge, Menu, X, ChevronDown, Check, PackageSearch, Search, ClipboardList, Gavel, Activity, Boxes, Receipt, HandCoins, Landmark, MessagesSquare, Megaphone, ShieldAlert, TrendingUp, Satellite, Sparkles, FileBarChart, Target, Layers, BadgeCheck, UserPlus, Map as MapIcon, Warehouse, Database, ScanSearch, Gauge as GaugeIcon, Home as HomeIcon, Bot } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ROLES, useRole } from "../lib/role";
 import { LangToggle, useLang } from "../lib/i18n";
@@ -7,6 +7,7 @@ import { FarmerChatbot } from "./FarmerChatbot";
 
 const ALL_NAV = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ["farmer", "pg_manager", "packhouse", "buyer", "pmu", "admin"] },
+  { to: "/assistant", label: "Kisan Mitra (Assistant)", icon: Bot, roles: ["farmer", "pg_manager"] },
   { to: "/shep-plan", label: "SHEP Market & Business Plan", icon: Target, roles: ["farmer", "pg_manager", "buyer", "pmu", "admin"] },
   { to: "/executive-summary", label: "Executive summary", icon: GaugeIcon, roles: ["pmu", "admin"] },
   { to: "/geo-view", label: "Geo Single View (Map)", icon: MapIcon, roles: ["pmu", "admin"] },
@@ -44,7 +45,7 @@ const ALL_NAV = [
 function Logo() {
   const { t } = useLang();
   return (
-    <div className="flex items-center gap-2.5 px-4 py-4">
+    <Link to="/" title="Home" className="flex items-center gap-2.5 px-4 py-4">
       <div className="grid place-items-center w-9 h-9 rounded-lg bg-gt-orange text-white font-bold text-lg shadow">
         H
       </div>
@@ -52,7 +53,7 @@ function Logo() {
         <div className="text-white font-bold text-sm">{t("Haryana Fresh")}</div>
         <div className="text-white/60 text-[10px] font-medium tracking-wide">{t("DIGITAL PLATFORM")}</div>
       </div>
-    </div>
+    </Link>
   );
 }
 
@@ -62,6 +63,15 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
   const items = ALL_NAV.filter((n) => n.roles.includes(role.id));
   return (
     <nav className="flex-1 px-3 py-2 space-y-1 overflow-y-auto">
+      <NavLink
+        to="/"
+        end
+        onClick={onNavigate}
+        className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-white bg-white/10 hover:bg-white/20 transition-colors"
+      >
+        <HomeIcon size={18} />
+        <span>{t("Home")}</span>
+      </NavLink>
       {items.map((item) => (
         <NavLink
           key={item.to}
@@ -162,6 +172,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="lg:hidden fixed top-0 inset-x-0 z-20 bg-gt-purple flex items-center justify-between px-3 py-2.5 shadow">
         <Logo />
         <div className="flex items-center gap-1.5">
+          <Link to="/" className="text-white p-2" title="Home" aria-label="Home"><HomeIcon size={20} /></Link>
           <LangToggle dark />
           <RoleSwitcher />
           <button onClick={() => setMobileOpen(true)} className="text-white p-2">
@@ -192,7 +203,10 @@ export function Shell({ children }: { children: ReactNode }) {
       {/* Main */}
       <main className="flex-1 lg:ml-64 min-w-0 pt-16 lg:pt-0">
         {/* Desktop top bar with role switcher */}
-        <div className="hidden lg:flex items-center justify-end px-6 py-3 border-b border-black/5 bg-white/60 backdrop-blur">
+        <div className="hidden lg:flex items-center justify-between px-6 py-3 border-b border-black/5 bg-white/60 backdrop-blur">
+          <Link to="/" className="inline-flex items-center gap-2 rounded-lg border border-gt-purple/30 bg-white px-3 py-1.5 text-xs font-semibold text-gt-purple hover:bg-gt-purple/5">
+            <HomeIcon size={14} /> {t("Home")}
+          </Link>
           <div className="flex items-center gap-2">
             <LangToggle />
             <RoleSwitcher />

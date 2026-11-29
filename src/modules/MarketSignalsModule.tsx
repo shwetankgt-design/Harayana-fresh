@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { TrendingUp, TrendingDown, Minus, Building2, PlusCircle } from "lucide-react";
 import { Badge, Card, EmptyState, IndicativeTag, PageHeader, SectionHeader, StatCard, Table, Td, Th } from "../components/ui";
 import { MarketIntelligenceInputs, WhySignal } from "./MarketIntelligenceExplainer";
+import { AdvisoryFeedPanel, FarmerMarketKpis, MandiBoard, MarketKpis, PriceSummaryTable, PriceTrendPanel, SignalHeatmap, SupplyDemandChart } from "./MarketPulse";
+import { MARKET_CROPS } from "../lib/marketData";
 import { useRole } from "../lib/role";
 import {
   marketSignals,
@@ -46,6 +48,7 @@ export default function MarketSignalsModule() {
           subtitle="Prices and buyer interest for your crops in your district, from recent orders on this platform"
           icon={<TrendingUp size={20} />}
         />
+        <FarmerMarketKpis crops={pg.primary_crops} district={pg.district} />
         {relevant.length === 0 ? (
           <Card>
             <EmptyState
@@ -73,6 +76,15 @@ export default function MarketSignalsModule() {
             ))}
           </div>
         )}
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 mt-4">
+          <PriceTrendPanel crops={pg.primary_crops} district={pg.district} title="Your crop prices, last 30 days" />
+          <SupplyDemandChart district={pg.district} />
+        </div>
+        <div className="mt-4"><PriceSummaryTable crops={pg.primary_crops} district={pg.district} /></div>
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 mt-4">
+          <MandiBoard crops={pg.primary_crops} district={pg.district} />
+          <AdvisoryFeedPanel crops={pg.primary_crops} district={pg.district} title="Advisory for you" />
+        </div>
       </div>
     );
   }
@@ -241,6 +253,12 @@ function BuyerRequirementView() {
           </div>
         )}
       </Card>
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 mt-4">
+        <PriceTrendPanel crops={buyer.preferred_crops} title="Prices for your preferred crops, last 30 days" />
+        <SupplyDemandChart />
+      </div>
+      <div className="mt-4"><PriceSummaryTable crops={buyer.preferred_crops} /></div>
+      <div className="mt-4"><MandiBoard crops={buyer.preferred_crops} /></div>
     </div>
   );
 }
@@ -286,12 +304,13 @@ function SignalsAnalyticalView() {
         </label>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
-        <StatCard label="Active Signals" value={String(filtered.length)} />
-        <StatCard label="Rising Demand" value={String(rising)} tone="good" />
-        <StatCard label="Softening Demand" value={String(falling)} tone={falling > 0 ? "bad" : "neutral"} />
-        <StatCard label="Inventory Lots Tracked" value={String(inventoryLots.length)} />
+      <MarketKpis district={district === "All Districts" ? undefined : district} />
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 mb-4">
+        <PriceTrendPanel crops={MARKET_CROPS} district={district === "All Districts" ? undefined : district} title="Price trend by crop, last 30 days" />
+        <SupplyDemandChart district={district === "All Districts" ? undefined : district} />
       </div>
+      <div className="mb-4"><SignalHeatmap signals={filtered} /></div>
+      <div className="mb-4"><PriceSummaryTable crops={MARKET_CROPS} district={district === "All Districts" ? undefined : district} /></div>
 
       <MarketIntelligenceInputs />
       <Card className="mb-4">
@@ -329,6 +348,10 @@ function SignalsAnalyticalView() {
       </Card>
 
       <WhySignal signal={filtered.find((s) => s.signal_id === openSignal) ?? null} />
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 mb-4">
+        <MandiBoard district={district === "All Districts" ? undefined : district} />
+        <AdvisoryFeedPanel district={district === "All Districts" ? undefined : district} title="Advisory feed (statewide)" />
+      </div>
       <Card>
         <SectionHeader title="Production / Inventory Aggregate, by Crop" subtitle="Rolled up from inventory lots across all Producer Groups and Pack Houses" />
         <Table>

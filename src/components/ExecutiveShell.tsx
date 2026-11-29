@@ -1,5 +1,5 @@
-import { useNavigate } from "react-router-dom";
-import { LogOut, ShieldCheck } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Home as HomeIcon, LogOut, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { LangToggle, useLang } from "../lib/i18n";
 
@@ -25,6 +25,9 @@ export function ExecutiveShell({ children }: { children: ReactNode }) {
             </div>
           </div>
           <div className="flex items-center gap-3">
+            <Link to="/" className="inline-flex items-center gap-1.5 text-white text-xs font-semibold rounded-lg border border-white/30 px-2.5 py-1.5 hover:bg-white/10">
+              <HomeIcon size={14} /> {t("Home")}
+            </Link>
             <LangToggle dark />
             <div className="hidden sm:flex items-center gap-1.5 text-white/80 text-xs font-semibold bg-white/10 rounded-full px-3 py-1.5">
               <ShieldCheck size={13} /> {t("Senior Leadership View")}

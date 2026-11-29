@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { MessageCircleQuestion, Send, X, Bot } from "lucide-react";
+import { useLocation } from "react-router-dom";
 import { useRole } from "../lib/role";
 import { useLang, type Lang } from "../lib/i18n";
 import {
@@ -132,28 +133,26 @@ interface Msg {
   text: string;
 }
 
-export function FarmerChatbot() {
-  const { role } = useRole();
+export const ASSISTANT_NAME = { en: "Kisan Mitra", hi: "किसान मित्र" };
+
+// The conversation itself, reused by the floating popup and the full-page assistant.
+export function AssistantChat({ farmer, className = "" }: { farmer: FarmerMember; className?: string }) {
   const { lang } = useLang();
-  const farmer = farmerById(role.scopedFarmerId ?? "");
-  const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [lastQuestion, setLastQuestion] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (open && msgs.length === 0 && farmer) {
-      setMsgs([{ from: "bot", text: L(lang, `Namaste ${farmer.name}! I am your Haryana Fresh assistant.\n`, `नमस्ते ${farmer.name}! मैं आपका हरियाणा फ्रेश सहायक हूँ।\n`) + answer("help", farmer, lang) }]);
+    if (msgs.length === 0) {
+      setMsgs([{ from: "bot", text: L(lang, `Namaste ${farmer.name}! I am Kisan Mitra, your Haryana Fresh assistant.\n`, `नमस्ते ${farmer.name}! मैं किसान मित्र हूँ, आपका हरियाणा फ्रेश सहायक।\n`) + answer("help", farmer, lang) }]);
     }
-  }, [open, msgs.length, farmer, lang]);
+  }, [msgs.length, farmer, lang]);
 
   useEffect(() => {
     // Braces matter: scrollIntoView can return a Promise, which React would treat as a cleanup function.
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [msgs]);
-
-  if (!farmer || (role.id !== "farmer" && role.id !== "pg_manager")) return null;
 
   const ask = (text: string, intent?: Intent) => {
     if (!text.trim()) return;
@@ -169,7 +168,7 @@ export function FarmerChatbot() {
       post_id: `PST-BOT-${Date.now()}`,
       type: "Question",
       title: lastQuestion.slice(0, 80),
-      body: `${lastQuestion} (raised from the farmer assistant)`,
+      body: `${lastQuestion} (raised from Kisan Mitra)`,
       crop: null,
       district: farmer.district,
       pg_id: farmer.pg_id,
@@ -185,6 +184,46 @@ export function FarmerChatbot() {
   };
 
   return (
+    <div className={`flex flex-col min-h-0 ${className}`}>
+      <div className="flex-1 overflow-y-auto p-3 space-y-2 bg-surface min-h-0">
+        {msgs.map((m, i) => (
+          <div key={i} className={`max-w-[85%] whitespace-pre-line rounded-xl px-3 py-2 text-sm ${m.from === "me" ? "ml-auto bg-gt-purple text-white" : "bg-white border border-border text-ink"}`}>
+            {m.text}
+          </div>
+        ))}
+        {lastQuestion && (
+          <button className="text-xs font-semibold text-gt-purple hover:underline" onClick={escalate}>
+            {L(lang, "Not answered? Ask my PG / DPMU", "जवाब नहीं मिला? पीजी / डीपीएमयू से पूछें")}
+          </button>
+        )}
+        <div ref={endRef} />
+      </div>
+      <div className="px-3 pt-2 flex flex-wrap gap-1.5 border-t border-border">
+        {QUICK.map((q) => (
+          <button key={q.intent} className="text-[11px] rounded-full border border-border px-2.5 py-1 text-muted hover:border-gt-purple hover:text-gt-purple" onClick={() => ask(L(lang, q.en, q.hi), q.intent)}>
+            {L(lang, q.en, q.hi)}
+          </button>
+        ))}
+      </div>
+      <form className="flex gap-2 p-3" onSubmit={(e) => { e.preventDefault(); ask(input); }}>
+        <input className="input flex-1" value={input} onChange={(e) => setInput(e.target.value)} placeholder={L(lang, "Type your question...", "अपना सवाल लिखें...")} />
+        <button className="btn-primary !px-3" type="submit" aria-label="Send"><Send size={16} /></button>
+      </form>
+    </div>
+  );
+}
+
+// Floating shortcut available on every screen for the Farmer and PG Manager personas.
+export function FarmerChatbot() {
+  const { role } = useRole();
+  const { lang } = useLang();
+  const { pathname } = useLocation();
+  const farmer = farmerById(role.scopedFarmerId ?? "");
+  const [open, setOpen] = useState(false);
+
+  if (!farmer || (role.id !== "farmer" && role.id !== "pg_manager") || pathname === "/assistant") return null;
+
+  return (
     <>
       {!open && (
         <button
@@ -192,7 +231,7 @@ export function FarmerChatbot() {
           onClick={() => setOpen(true)}
           className="fixed bottom-6 left-6 lg:left-[280px] z-40 inline-flex items-center gap-2 rounded-full bg-gt-orange text-white px-4 py-3 shadow-cardhover hover:bg-gt-orange-dark"
         >
-          <MessageCircleQuestion size={18} /> {L(lang, "Ask the assistant", "सहायक से पूछें")}
+          <MessageCircleQuestion size={18} /> {L(lang, "Ask Kisan Mitra", "किसान मित्र से पूछें")}
         </button>
       )}
       {open && (
@@ -201,36 +240,13 @@ export function FarmerChatbot() {
             <div className="flex items-center gap-2">
               <Bot size={18} />
               <div className="leading-tight">
-                <div className="text-sm font-bold">{L(lang, "Farmer assistant", "किसान सहायक")}</div>
+                <div className="text-sm font-bold">{L(lang, ASSISTANT_NAME.en, ASSISTANT_NAME.hi)}</div>
                 <div className="text-[10px] text-white/70">{L(lang, "Automated answers from your platform data", "आपके प्लेटफ़ॉर्म डेटा से स्वचालित जवाब")}</div>
               </div>
             </div>
             <button onClick={() => setOpen(false)} aria-label="Close"><X size={18} /></button>
           </div>
-          <div className="flex-1 overflow-y-auto p-3 space-y-2 bg-surface">
-            {msgs.map((m, i) => (
-              <div key={i} className={`max-w-[85%] whitespace-pre-line rounded-xl px-3 py-2 text-sm ${m.from === "me" ? "ml-auto bg-gt-purple text-white" : "bg-white border border-border text-ink"}`}>
-                {m.text}
-              </div>
-            ))}
-            {lastQuestion && (
-              <button className="text-xs font-semibold text-gt-purple hover:underline" onClick={escalate}>
-                {L(lang, "Not answered? Ask my PG / DPMU", "जवाब नहीं मिला? पीजी / डीपीएमयू से पूछें")}
-              </button>
-            )}
-            <div ref={endRef} />
-          </div>
-          <div className="px-3 pt-2 flex flex-wrap gap-1.5 border-t border-border">
-            {QUICK.map((q) => (
-              <button key={q.intent} className="text-[11px] rounded-full border border-border px-2.5 py-1 text-muted hover:border-gt-purple hover:text-gt-purple" onClick={() => ask(L(lang, q.en, q.hi), q.intent)}>
-                {L(lang, q.en, q.hi)}
-              </button>
-            ))}
-          </div>
-          <form className="flex gap-2 p-3" onSubmit={(e) => { e.preventDefault(); ask(input); }}>
-            <input className="input flex-1" value={input} onChange={(e) => setInput(e.target.value)} placeholder={L(lang, "Type your question...", "अपना सवाल लिखें...")} />
-            <button className="btn-primary !px-3" type="submit" aria-label="Send"><Send size={16} /></button>
-          </form>
+          <AssistantChat farmer={farmer} className="flex-1" />
         </div>
       )}
     </>

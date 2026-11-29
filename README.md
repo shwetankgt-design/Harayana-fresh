@@ -82,10 +82,13 @@ titles, KPI labels, table headers, statuses and the farmer assistant switch lang
 Hindi entry fall back to English. The choice is remembered in the browser. Translations live in
 `src/lib/i18n.tsx`.
 
-**Farmer assistant**: a chat button for the Farmer and PG Manager personas answers questions about
+**Kisan Mitra** (किसान मित्र, the farmer assistant): a menu entry (full page) and a chat button for the
+Farmer and PG Manager personas answers questions about
 prices, nearest mandis, benefit status, soil and weather, advisories, sales and payments, buyer demand
 and the Producer Group, in Hindi or English, from the farmer's own platform data. It is rule-based (no
 AI model or external service). Unanswered questions can be posted to E-Community.
+
+**Home button**: every shell has a Home link (sidebar top, top bar, mobile bar and leadership header).
 
 ## Data
 

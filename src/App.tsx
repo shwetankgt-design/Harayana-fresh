@@ -40,6 +40,7 @@ import GeoSingleViewModule from "./modules/GeoSingleViewModule";
 import MasterDataModule from "./modules/MasterDataModule";
 import TraceabilityModule from "./modules/TraceabilityModule";
 import ExecutiveSummary from "./modules/ExecutiveSummary";
+import AssistantModule from "./modules/AssistantModule";
 
 function Protected({ children }: { children: React.ReactNode }) {
   return <Shell>{children}</Shell>;
@@ -97,6 +98,7 @@ export default function App() {
         <Route path="/asset-registry" element={<Protected><AssetRegistryModule /></Protected>} />
         <Route path="/geo-view" element={<Protected><GeoSingleViewModule /></Protected>} />
         <Route path="/master-data" element={<Protected><MasterDataModule /></Protected>} />
+        <Route path="/assistant" element={<Protected><AssistantModule /></Protected>} />
         <Route path="/traceability" element={<Protected><TraceabilityModule /></Protected>} />
         <Route path="/executive-summary" element={<Protected><ExecutiveSummary /></Protected>} />
         <Route path="/data-quality" element={<Protected><DataCompletenessModule /></Protected>} />
