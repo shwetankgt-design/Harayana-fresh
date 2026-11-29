@@ -17,6 +17,25 @@ import {
 import { getAdapterStatuses } from "../lib/adapters";
 import { OutcomeKpiRow } from "../components/OutcomeKpis";
 import { formatDate } from "../lib/format";
+import { lotsByPackhouse, ordersByBuyer } from "../data/seed";
+
+// Small bar chart used on the persona dashboards.
+function MiniBar({ title, data, color = "#4E2A84" }: { title: string; data: { name: string; value: number }[]; color?: string }) {
+  return (
+    <Card>
+      <SectionHeader title={title} />
+      <ResponsiveContainer width="100%" height={200}>
+        <BarChart data={data}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
+          <XAxis dataKey="name" tick={{ fontSize: 10 }} interval={0} />
+          <YAxis tick={{ fontSize: 10 }} allowDecimals={false} />
+          <Tooltip />
+          <Bar dataKey="value" fill={color} radius={[4, 4, 0, 0]} />
+        </BarChart>
+      </ResponsiveContainer>
+    </Card>
+  );
+}
 
 export default function Dashboard() {
   const { role } = useRole();
@@ -40,6 +59,9 @@ export default function Dashboard() {
           <p className="text-sm text-ink">{pgById(farmer.pg_id)?.name}</p>
           <p className="subtle mt-1">Registration {pgById(farmer.pg_id)?.registration_no}</p>
         </Card>
+        <div className="mt-4">
+          <MiniBar title="Your expected harvest" data={myPlans.map((p) => ({ name: `${p.crop} (${p.season})`, value: p.expected_yield_qtl }))} color="#16A34A" />
+        </div>
       </div>
     );
   }
@@ -72,6 +94,14 @@ export default function Dashboard() {
             ))}
           </div>
         </Card>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
+          <MiniBar title="Members by affiliation" data={["Active", "Pending Verification", "Inactive"].map((st) => ({ name: st, value: members.filter((m) => m.affiliation_status === st).length }))} />
+          <MiniBar
+            title="Expected production by crop"
+            color="#EC6B24"
+            data={pg.primary_crops.map((c) => ({ name: c, value: cropPlans.filter((cp) => cp.crop === c && members.some((m) => m.farmer_id === cp.farmer_id)).reduce((t, cp) => t + cp.expected_yield_qtl, 0) }))}
+          />
+        </div>
       </div>
     );
   }
@@ -104,6 +134,12 @@ export default function Dashboard() {
             ))}
           </div>
         </Card>
+        <div className="mt-4">
+          <MiniBar
+            title="Lots by stage"
+            data={["Received at Packhouse", "Graded", "Packed", "Dispatched", "Delivered to Buyer"].map((st) => ({ name: st.replace(" at Packhouse", "").replace(" to Buyer", ""), value: lotsByPackhouse(ph.packhouse_id).filter((l) => l.stage === st).length }))}
+          />
+        </div>
       </div>
     );
   }
@@ -135,6 +171,13 @@ export default function Dashboard() {
             ))}
           </div>
         </Card>
+        <div className="mt-4">
+          <MiniBar
+            title="Your orders by status"
+            color="#EC6B24"
+            data={["Placed", "Confirmed", "In Transit", "Delivered", "Disputed", "Cancelled"].map((st) => ({ name: st, value: ordersByBuyer(buyer.buyer_id).filter((o) => o.status === st).length }))}
+          />
+        </div>
       </div>
     );
   }

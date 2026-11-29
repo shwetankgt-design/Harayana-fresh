@@ -8,8 +8,17 @@ import {
   Boxes,
   TrendingUp,
   Map as MapIcon,
+  Gauge,
+  ScanSearch,
+  Landmark,
+  Warehouse,
 } from "lucide-react";
 import GeoSingleViewModule from "./GeoSingleViewModule";
+import ExecutiveSummary from "./ExecutiveSummary";
+import TraceabilityModule from "./TraceabilityModule";
+import BenefitDisbursalModule from "./BenefitDisbursalModule";
+import AssetRegistryModule from "./AssetRegistryModule";
+import { useLang } from "../lib/i18n";
 import { RoleContext, ROLES } from "../lib/role";
 import Dashboard from "./Dashboard";
 import PriceBoardModule from "./PriceBoardModule";
@@ -21,6 +30,13 @@ const PMU_ROLE = ROLES.find((r) => r.id === "pmu")!;
 const KARNAL_PG_ROLE = ROLES.find((r) => r.id === "pg_manager")!; // scoped to PG-001, Karnal Kinnow-Vegetable Growers PG
 
 const TABS = [
+  {
+    key: "summary",
+    label: "Executive summary",
+    icon: Gauge,
+    role: PMU_ROLE,
+    render: () => <ExecutiveSummary />,
+  },
   {
     key: "overview",
     label: "Statewide Overview",
@@ -34,6 +50,27 @@ const TABS = [
     icon: MapIcon,
     role: PMU_ROLE,
     render: () => <GeoSingleViewModule />,
+  },
+  {
+    key: "assets",
+    label: "Asset Registry",
+    icon: Warehouse,
+    role: PMU_ROLE,
+    render: () => <AssetRegistryModule />,
+  },
+  {
+    key: "beneficiaries",
+    label: "Beneficiary dashboard",
+    icon: Landmark,
+    role: PMU_ROLE,
+    render: () => <BenefitDisbursalModule />,
+  },
+  {
+    key: "trace",
+    label: "Traceability",
+    icon: ScanSearch,
+    role: PMU_ROLE,
+    render: () => <TraceabilityModule />,
   },
   {
     key: "karnal-pg",
@@ -80,6 +117,7 @@ const TABS = [
 ];
 
 export default function ExecutiveDashboard() {
+  const { t: tr } = useLang();
   const [active, setActive] = useState(TABS[0].key);
   const tab = TABS.find((t) => t.key === active)!;
 
@@ -97,7 +135,7 @@ export default function ExecutiveDashboard() {
             }`}
           >
             <t.icon size={14} />
-            {t.label}
+            {tr(t.label)}
           </button>
         ))}
       </div>

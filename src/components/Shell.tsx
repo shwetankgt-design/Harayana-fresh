@@ -1,11 +1,14 @@
 import { NavLink } from "react-router-dom";
-import { LayoutDashboard, UserCircle2, Users, Sprout, BookOpen, RefreshCw, Gauge, Menu, X, ChevronDown, Check, PackageSearch, Search, ClipboardList, Gavel, Activity, Boxes, Receipt, HandCoins, Landmark, MessagesSquare, Megaphone, ShieldAlert, TrendingUp, Satellite, Sparkles, FileBarChart, Target, Layers, BadgeCheck, UserPlus, Map as MapIcon, Warehouse, Database } from "lucide-react";
+import { LayoutDashboard, UserCircle2, Users, Sprout, BookOpen, RefreshCw, Gauge, Menu, X, ChevronDown, Check, PackageSearch, Search, ClipboardList, Gavel, Activity, Boxes, Receipt, HandCoins, Landmark, MessagesSquare, Megaphone, ShieldAlert, TrendingUp, Satellite, Sparkles, FileBarChart, Target, Layers, BadgeCheck, UserPlus, Map as MapIcon, Warehouse, Database, ScanSearch, Gauge as GaugeIcon } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ROLES, useRole } from "../lib/role";
+import { LangToggle, useLang } from "../lib/i18n";
+import { FarmerChatbot } from "./FarmerChatbot";
 
 const ALL_NAV = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ["farmer", "pg_manager", "packhouse", "buyer", "pmu", "admin"] },
   { to: "/shep-plan", label: "SHEP Market & Business Plan", icon: Target, roles: ["farmer", "pg_manager", "buyer", "pmu", "admin"] },
+  { to: "/executive-summary", label: "Executive summary", icon: GaugeIcon, roles: ["pmu", "admin"] },
   { to: "/geo-view", label: "Geo Single View (Map)", icon: MapIcon, roles: ["pmu", "admin"] },
   { to: "/farmer-registry", label: "Farmer Registry", icon: UserPlus, roles: ["pg_manager", "pmu", "admin"] },
   { to: "/asset-registry", label: "Asset Registry", icon: Warehouse, roles: ["packhouse", "pmu", "admin"] },
@@ -15,6 +18,7 @@ const ALL_NAV = [
   { to: "/production-plan", label: "PG Production & Marketing Plan", icon: Layers, roles: ["pg_manager", "pmu", "admin"] },
   { to: "/listings", label: "Marketplace Listings", icon: PackageSearch, roles: ["pg_manager", "packhouse", "pmu", "admin"] },
   { to: "/quality-check", label: "Haryana Fresh Quality Check", icon: BadgeCheck, roles: ["packhouse", "pmu", "admin"] },
+  { to: "/traceability", label: "Traceability", icon: ScanSearch, roles: ["farmer", "pg_manager", "packhouse", "buyer", "pmu", "admin"] },
   { to: "/marketplace", label: "Marketplace Discovery", icon: Search, roles: ["buyer", "pmu", "admin"] },
   { to: "/auctions", label: "Auctions & Bulk Bidding", icon: Gavel, roles: ["pg_manager", "packhouse", "buyer", "pmu", "admin"] },
   { to: "/orders", label: "Orders & Fulfilment", icon: ClipboardList, roles: ["pg_manager", "packhouse", "buyer", "pmu", "admin"] },
@@ -38,14 +42,15 @@ const ALL_NAV = [
 ];
 
 function Logo() {
+  const { t } = useLang();
   return (
     <div className="flex items-center gap-2.5 px-4 py-4">
       <div className="grid place-items-center w-9 h-9 rounded-lg bg-gt-orange text-white font-bold text-lg shadow">
         H
       </div>
       <div className="leading-tight">
-        <div className="text-white font-bold text-sm">Haryana Fresh</div>
-        <div className="text-white/60 text-[10px] font-medium tracking-wide">DIGITAL PLATFORM</div>
+        <div className="text-white font-bold text-sm">{t("Haryana Fresh")}</div>
+        <div className="text-white/60 text-[10px] font-medium tracking-wide">{t("DIGITAL PLATFORM")}</div>
       </div>
     </div>
   );
@@ -53,6 +58,7 @@ function Logo() {
 
 function NavList({ onNavigate }: { onNavigate?: () => void }) {
   const { role } = useRole();
+  const { t } = useLang();
   const items = ALL_NAV.filter((n) => n.roles.includes(role.id));
   return (
     <nav className="flex-1 px-3 py-2 space-y-1 overflow-y-auto">
@@ -68,7 +74,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
           }
         >
           <item.icon size={18} />
-          <span>{item.label}</span>
+          <span>{t(item.label)}</span>
         </NavLink>
       ))}
     </nav>
@@ -77,6 +83,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
 
 function RoleSwitcher() {
   const { role, setRole } = useRole();
+  const { t } = useLang();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -107,7 +114,7 @@ function RoleSwitcher() {
       {open && (
         <div className="absolute right-0 mt-2 w-72 rounded-xl border border-black/10 bg-white shadow-lg z-40 overflow-hidden">
           <div className="px-3 py-2 border-b border-black/5 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-            Switch Role
+            {t("Switch Role")}
           </div>
           <div className="max-h-80 overflow-y-auto py-1">
             {ROLES.map((r) => (
@@ -137,6 +144,7 @@ function RoleSwitcher() {
 }
 
 export function Shell({ children }: { children: ReactNode }) {
+  const { t } = useLang();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
@@ -146,7 +154,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <Logo />
         <NavList />
         <div className="p-3 border-t border-white/10">
-          <div className="text-white/30 text-[10px] text-center">Prepared by Grant Thornton Bharat</div>
+          <div className="text-white/30 text-[10px] text-center">{t("Prepared by Grant Thornton Bharat")}</div>
         </div>
       </aside>
 
@@ -154,6 +162,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="lg:hidden fixed top-0 inset-x-0 z-20 bg-gt-purple flex items-center justify-between px-3 py-2.5 shadow">
         <Logo />
         <div className="flex items-center gap-1.5">
+          <LangToggle dark />
           <RoleSwitcher />
           <button onClick={() => setMobileOpen(true)} className="text-white p-2">
             <Menu size={22} />
@@ -174,7 +183,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </div>
             <NavList onNavigate={() => setMobileOpen(false)} />
             <div className="p-3 border-t border-white/10">
-              <div className="text-white/30 text-[10px] text-center">Prepared by Grant Thornton Bharat</div>
+              <div className="text-white/30 text-[10px] text-center">{t("Prepared by Grant Thornton Bharat")}</div>
             </div>
           </div>
         </div>
@@ -184,9 +193,13 @@ export function Shell({ children }: { children: ReactNode }) {
       <main className="flex-1 lg:ml-64 min-w-0 pt-16 lg:pt-0">
         {/* Desktop top bar with role switcher */}
         <div className="hidden lg:flex items-center justify-end px-6 py-3 border-b border-black/5 bg-white/60 backdrop-blur">
-          <RoleSwitcher />
+          <div className="flex items-center gap-2">
+            <LangToggle />
+            <RoleSwitcher />
+          </div>
         </div>
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-6">{children}</div>
+        <FarmerChatbot />
       </main>
     </div>
   );

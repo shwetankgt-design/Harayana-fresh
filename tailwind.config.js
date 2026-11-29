@@ -23,7 +23,7 @@ export default {
         bad: "#DC2626",
       },
       fontFamily: {
-        sans: ["Inter", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        sans: ["Inter", "Noto Sans Devanagari", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
       },
       boxShadow: {
         card: "0 1px 3px rgba(26,21,35,0.06), 0 1px 2px rgba(26,21,35,0.04)",

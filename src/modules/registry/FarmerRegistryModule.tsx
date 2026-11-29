@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Users, Plus, Download, Search, ArrowUpDown, RotateCcw, MapPin } from "lucide-react";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from "recharts";
 import { Badge, Card, EmptyState, IllustrativeTag, PageHeader, StatCard, Table, Td, Th } from "../../components/ui";
 import { useRole } from "../../lib/role";
 import { producerGroups, pgById } from "../../data/seed";
@@ -107,6 +108,33 @@ export default function FarmerRegistryModule() {
         <StatCard label="Registrations submitted" value={String(submitted)} tone="good" />
         <StatCard label="Drafts in progress" value={String(drafts)} tone={drafts ? "warn" : "neutral"} />
         <StatCard label="Captured with GPS" value={String(geoCaptured)} sub="Seeded farmers use simulated locations" />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+        <Card className="lg:col-span-2">
+          <div className="text-sm font-semibold text-ink mb-2">Farmers by district</div>
+          <ResponsiveContainer width="100%" height={180}>
+            <BarChart data={[...new Set(scoped.map((r) => r.district))].sort().map((d) => ({ district: d, farmers: scoped.filter((r) => r.district === d).length, gps: scoped.filter((r) => r.district === d && r.survey && r.home).length }))}>
+              <XAxis dataKey="district" tick={{ fontSize: 11 }} />
+              <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+              <Tooltip />
+              <Bar dataKey="farmers" name="Farmers" fill="#4E2A84" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="gps" name="GPS captured" fill="#16A34A" radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </Card>
+        <Card>
+          <div className="text-sm font-semibold text-ink mb-2">Gender</div>
+          <ResponsiveContainer width="100%" height={180}>
+            <PieChart>
+              <Pie data={["Male", "Female", "Other"].map((g) => ({ name: g, value: scoped.filter((r) => r.gender === g).length })).filter((x) => x.value)} dataKey="value" nameKey="name" innerRadius={40} outerRadius={65} isAnimationActive={false}>
+                {["#4E2A84", "#EC6B24", "#6B6478"].map((c) => <Cell key={c} fill={c} />)}
+              </Pie>
+              <Tooltip />
+              <Legend wrapperStyle={{ fontSize: 11 }} />
+            </PieChart>
+          </ResponsiveContainer>
+        </Card>
       </div>
 
       <Card className="mb-4">

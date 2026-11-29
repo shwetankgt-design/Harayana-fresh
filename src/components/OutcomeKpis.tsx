@@ -1,5 +1,6 @@
 import { outcomeKpis } from "../lib/intelligence";
 import { Card, IllustrativeTag } from "./ui";
+import { useLang } from "../lib/i18n";
 
 const TONE_TEXT = {
   good: "text-good",
@@ -11,10 +12,11 @@ const TONE_TEXT = {
 // Leadership outcome KPIs, shown as the first row of the statewide view.
 export function OutcomeKpiRow() {
   const kpis = outcomeKpis();
+  const { t } = useLang();
   return (
     <section className="mb-5">
       <div className="flex items-center justify-between flex-wrap gap-2 mb-1">
-        <h2 className="section-title text-base">Programme outcomes</h2>
+        <h2 className="section-title text-base">{t("Programme outcomes")}</h2>
         <IllustrativeTag />
       </div>
       <p className="subtle mb-3">
@@ -24,10 +26,10 @@ export function OutcomeKpiRow() {
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
         {kpis.map((k) => (
           <Card key={k.key}>
-            <div className="subtle text-[11px] leading-snug min-h-[2.5rem]">{k.label}</div>
+            <div className="subtle text-[11px] leading-snug min-h-[2.5rem]">{t(k.label)}</div>
             <div className="text-sm font-bold text-ink mt-1 leading-snug">{k.value}</div>
             <div className={`text-xs font-semibold mt-1 ${TONE_TEXT[k.tone]}`}>{k.detail}</div>
-            <div className="text-[10px] text-muted mt-2">{k.basis}</div>
+            <div className="text-[10px] text-muted mt-2">{t(k.basis)}</div>
           </Card>
         ))}
       </div>

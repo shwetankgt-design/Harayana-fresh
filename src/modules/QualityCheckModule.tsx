@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { BadgeCheck, PackageCheck, Truck, QrCode } from "lucide-react";
-import { Badge, Card, EmptyState, IllustrativeTag, PageHeader, SectionHeader, Table, Td, Th } from "../components/ui";
+import { Badge, Card, EmptyState, IllustrativeTag, PageHeader, SectionHeader, StatCard, Table, Td, Th } from "../components/ui";
 import { useRole } from "../lib/role";
 import { inventoryLots, pgById, packhouseById } from "../data/seed";
 import type { InventoryLot, LotStage } from "../data/types";
@@ -75,6 +76,14 @@ export default function QualityCheckModule() {
       <div className="flex flex-wrap items-center gap-2 mb-4">
         <IllustrativeTag label="Demo traceability" />
         <span className="subtle text-xs">Quality status is derived from the lot's stage. Traceability codes are visual only.</span>
+      </div>
+
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-4">
+        <StatCard label="Lots at packhouse" value={String(lots.length)} sub={`${lots.reduce((s, l) => s + l.quantity_qtl, 0).toLocaleString("en-IN")} Qtl`} />
+        <StatCard label="QC passed" value={String(lots.filter((l) => qualityStatus(l.stage).qc === "QC passed").length)} tone="good" />
+        <StatCard label="QC pending" value={String(lots.filter((l) => qualityStatus(l.stage).qc === "QC pending").length)} tone="warn" />
+        <StatCard label="Ready for dispatch" value={String(lots.filter((l) => l.stage === "Packed").length)} />
+        <StatCard label="Grade A share" value={lots.length ? `${Math.round((lots.filter((l) => l.grade === "Grade A (Premium)").length / lots.length) * 100)}%` : "-"} />
       </div>
 
       <Card className="mb-4">
@@ -161,6 +170,7 @@ export default function QualityCheckModule() {
               <div className="flex items-center gap-1 text-[11px] font-mono text-ink">
                 <QrCode size={12} /> HF-{lot.lot_id}
               </div>
+              <Link to={`/traceability?lot=${lot.lot_id}`} className="text-xs font-semibold text-gt-purple hover:underline">Full farm-to-buyer trace</Link>
             </div>
             <div className="space-y-3">
               <ol className="flex flex-wrap items-center gap-2 text-xs">

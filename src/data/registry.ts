@@ -211,6 +211,13 @@ export interface AssetRecord extends LatLng {
   photo: string | null;
   source: "seeded" | "captured";
   location_simulated: boolean;
+  // Operational details entered when an asset is captured. Seeded assets derive these (see assetDetail).
+  utilisation_pct?: string;
+  investment_inr_lakh?: string;
+  condition?: string;
+  last_inspection?: string;
+  manager?: string;
+  power_backup?: string;
 }
 
 const PACKHOUSE_COORDS: Record<string, LatLng> = {

@@ -64,7 +64,7 @@ export function areaMismatch(reported: number, mapped: number): boolean {
 // Seeded farmers have no captured GPS. They are placed near their village with a stable offset
 // derived from their ID, so the map is identical on every run. Always labelled as simulated.
 
-function hash01(text: string): number {
+export function hash01(text: string): number {
   let h = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) {
     h ^= text.charCodeAt(i);

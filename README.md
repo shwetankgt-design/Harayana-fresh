@@ -73,8 +73,19 @@ Official, System Administrator.
 Navigation is filtered per persona in `src/components/Shell.tsx`. Routes themselves are not
 role-guarded, so this is a demo-grade scoping, not access control.
 
-**Senior Leadership view** is at `/executive-login`; the demo access code is in
-`src/modules/ExecutiveLogin.tsx`. It is checked in the browser and is not a security control.
+**Senior Leadership view** is at `/executive` and opens directly (no passcode). It starts on an
+executive summary with programme KPIs, then tabs for the statewide overview, Geo Single View, asset
+registry, beneficiary dashboard, traceability and the PG views. `/executive-login` redirects there.
+
+**Language**: every shell has a हिन्दी / English toggle (top right). Navigation, page and section
+titles, KPI labels, table headers, statuses and the farmer assistant switch language; strings without a
+Hindi entry fall back to English. The choice is remembered in the browser. Translations live in
+`src/lib/i18n.tsx`.
+
+**Farmer assistant**: a chat button for the Farmer and PG Manager personas answers questions about
+prices, nearest mandis, benefit status, soil and weather, advisories, sales and payments, buyer demand
+and the Producer Group, in Hindi or English, from the farmer's own platform data. It is rule-based (no
+AI model or external service). Unanswered questions can be posted to E-Community.
 
 ## Data
 
@@ -116,7 +127,7 @@ demand in the seed would change every downstream number, so it has not been done
    Graded. Click **Mark packed** to show Haryana Fresh Packed and Ready for dispatch.
 6. **DoH / PMU and leadership (4 min)**: the six outcome KPI tiles, then Market Signals with
    "Why this signal?", then Integration Sync Status, then the advisory and moderation actions.
-   Sign in at `/executive-login` for the leadership view.
+   Open `/executive` for the leadership view.
 7. **Close (0.5 min)**: market outcomes feed the next production cycle.
 
 Keep for Q&A only, not core demo time: Add Member, detailed DBT drill-down, content moderation,

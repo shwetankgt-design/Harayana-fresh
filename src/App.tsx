@@ -5,7 +5,6 @@ import { ExecutiveShell } from "./components/ExecutiveShell";
 import { ROLES, RoleContext, type Role } from "./lib/role";
 import Home from "./modules/Home";
 import Dashboard from "./modules/Dashboard";
-import ExecutiveLogin from "./modules/ExecutiveLogin";
 import ExecutiveDashboard from "./modules/ExecutiveDashboard";
 import ProfileModule from "./modules/ProfileModule";
 import MembersModule from "./modules/MembersModule";
@@ -39,6 +38,8 @@ import FarmerRecordView from "./modules/registry/FarmerRecordView";
 import AssetRegistryModule from "./modules/AssetRegistryModule";
 import GeoSingleViewModule from "./modules/GeoSingleViewModule";
 import MasterDataModule from "./modules/MasterDataModule";
+import TraceabilityModule from "./modules/TraceabilityModule";
+import ExecutiveSummary from "./modules/ExecutiveSummary";
 
 function Protected({ children }: { children: React.ReactNode }) {
   return <Shell>{children}</Shell>;
@@ -46,15 +47,12 @@ function Protected({ children }: { children: React.ReactNode }) {
 
 const PMU_ROLE = ROLES.find((r) => r.id === "pmu")!;
 
+// Open leadership view (no passcode): it always shows the statewide PMU scope.
 function ExecutiveProtected({ children }: { children: React.ReactNode }) {
   const { setRole } = useContext(RoleContext);
-  const authed = sessionStorage.getItem("hf_exec_auth") === "true";
-
   useEffect(() => {
-    if (authed) setRole(PMU_ROLE);
-  }, [authed, setRole]);
-
-  if (!authed) return <Navigate to="/executive-login" replace />;
+    setRole(PMU_ROLE);
+  }, [setRole]);
   return <ExecutiveShell>{children}</ExecutiveShell>;
 }
 
@@ -64,7 +62,7 @@ export default function App() {
     <RoleContext.Provider value={{ role, setRole }}>
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/executive-login" element={<ExecutiveLogin />} />
+        <Route path="/executive-login" element={<Navigate to="/executive" replace />} />
         <Route path="/executive" element={<ExecutiveProtected><ExecutiveDashboard /></ExecutiveProtected>} />
         <Route path="/dashboard" element={<Protected><Dashboard /></Protected>} />
         <Route path="/profile" element={<Protected><ProfileModule /></Protected>} />
@@ -99,6 +97,8 @@ export default function App() {
         <Route path="/asset-registry" element={<Protected><AssetRegistryModule /></Protected>} />
         <Route path="/geo-view" element={<Protected><GeoSingleViewModule /></Protected>} />
         <Route path="/master-data" element={<Protected><MasterDataModule /></Protected>} />
+        <Route path="/traceability" element={<Protected><TraceabilityModule /></Protected>} />
+        <Route path="/executive-summary" element={<Protected><ExecutiveSummary /></Protected>} />
         <Route path="/data-quality" element={<Protected><DataCompletenessModule /></Protected>} />
         <Route path="/sync-status" element={<Protected><SyncStatusModule /></Protected>} />
         <Route path="*" element={<Navigate to="/" replace />} />

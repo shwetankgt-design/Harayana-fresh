@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AlertTriangle, CheckCircle2, Clock, XCircle } from "lucide-react";
+import { useLang, useTNode } from "../lib/i18n";
 
 export function Card({
   children,
@@ -29,11 +30,12 @@ export function SectionHeader({
   subtitle?: string;
   right?: ReactNode;
 }) {
+  const { t } = useLang();
   return (
     <div className="flex items-start justify-between gap-3 mb-3 flex-wrap">
       <div>
-        <h3 className="section-title text-base">{title}</h3>
-        {subtitle && <p className="subtle mt-0.5">{subtitle}</p>}
+        <h3 className="section-title text-base">{t(title)}</h3>
+        {subtitle && <p className="subtle mt-0.5">{t(subtitle)}</p>}
       </div>
       {right}
     </div>
@@ -49,27 +51,30 @@ const toneMap = {
 } as const;
 
 export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: keyof typeof toneMap }) {
-  return <span className={`pill ${toneMap[tone]}`}>{children}</span>;
+  const tn = useTNode();
+  return <span className={`pill ${toneMap[tone]}`}>{tn(children)}</span>;
 }
 
 export function PageHeader({ title, subtitle, icon }: { title: string; subtitle: string; icon?: ReactNode }) {
+  const { t } = useLang();
   return (
     <div className="flex items-center gap-3 mb-5">
       {icon && <div className="grid place-items-center w-10 h-10 rounded-xl bg-gt-purple/10 text-gt-purple shrink-0">{icon}</div>}
       <div>
-        <h1 className="text-xl font-bold text-ink">{title}</h1>
-        <p className="subtle">{subtitle}</p>
+        <h1 className="text-xl font-bold text-ink">{t(title)}</h1>
+        <p className="subtle">{t(subtitle)}</p>
       </div>
     </div>
   );
 }
 
 export function EmptyState({ icon, title, body }: { icon?: ReactNode; title: string; body: string }) {
+  const { t } = useLang();
   return (
     <div className="flex flex-col items-center justify-center text-center py-12 px-4">
       {icon && <div className="grid place-items-center w-12 h-12 rounded-full bg-surface text-muted mb-3">{icon}</div>}
-      <div className="text-sm font-semibold text-ink">{title}</div>
-      <p className="subtle mt-1 max-w-sm">{body}</p>
+      <div className="text-sm font-semibold text-ink">{t(title)}</div>
+      <p className="subtle mt-1 max-w-sm">{t(body)}</p>
     </div>
   );
 }
@@ -85,11 +90,12 @@ export function LoadingRows({ rows = 4 }: { rows?: number }) {
 }
 
 export function StatCard({ label, value, sub, tone = "neutral" }: { label: string; value: string; sub?: string; tone?: keyof typeof toneMap }) {
+  const { t } = useLang();
   return (
     <Card>
-      <div className="subtle">{label}</div>
+      <div className="subtle">{t(label)}</div>
       <div className="text-2xl font-bold text-ink mt-1">{value}</div>
-      {sub && <div className={`text-xs font-semibold mt-1 ${tone !== "neutral" ? toneMap[tone].split(" ")[1] : "text-muted"}`}>{sub}</div>}
+      {sub && <div className={`text-xs font-semibold mt-1 ${tone !== "neutral" ? toneMap[tone].split(" ")[1] : "text-muted"}`}>{t(sub)}</div>}
     </Card>
   );
 }
@@ -128,18 +134,20 @@ export function SyncStatusBadge({ status }: { status: "Success" | "Failed" | "In
 }
 
 export function SimulatedTag() {
+  const { t } = useLang();
   return (
     <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-gt-orange-dark bg-gt-orange/10 rounded-full px-2 py-0.5">
-      <AlertTriangle size={10} /> Simulated integration
+      <AlertTriangle size={10} /> {t("Simulated integration")}
     </span>
   );
 }
 
 // Labels data that is simulated or illustrative rather than live or achieved.
 export function IllustrativeTag({ label = "Simulated / Illustrative" }: { label?: string }) {
+  const { t } = useLang();
   return (
     <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-gt-orange-dark bg-gt-orange/10 rounded-full px-2 py-0.5">
-      <AlertTriangle size={10} /> {label}
+      <AlertTriangle size={10} /> {t(label)}
     </span>
   );
 }
@@ -157,7 +165,8 @@ export function Table({ children }: { children: ReactNode }) {
   );
 }
 export function Th({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <th className={`text-left font-semibold text-muted text-xs uppercase tracking-wide px-3 py-2 border-b border-border ${className}`}>{children}</th>;
+  const tn = useTNode();
+  return <th className={`text-left font-semibold text-muted text-xs uppercase tracking-wide px-3 py-2 border-b border-border ${className}`}>{tn(children)}</th>;
 }
 export function Td({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <td className={`px-3 py-2.5 border-b border-border/70 text-ink ${className}`}>{children}</td>;
